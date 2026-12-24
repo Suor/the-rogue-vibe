@@ -11,7 +11,6 @@ test("character screen: room for traits, morale instead of reach", function (t) 
     yield t.untilJs("$('.character-screen .skills-module img').length > 12"
         + " && !$('.character-screen').is(':animated')");
     yield t.frames(60);
-    t.shot("character");
     t.eq(t.js("$('.character-screen').hasClass('large') == (window.innerHeight >= 1024)"), true);
     t.probe("size", t.js("[window.innerHeight, $('.skills-module').height()]"));
     t.eq(t.js("$('.stats-module .rf_reach').length"), 0, "reach bar");
@@ -20,8 +19,6 @@ test("character screen: room for traits, morale instead of reach", function (t) 
     t.js("Screens.WorldCharacterScreen.mRightPanelModule.mHeaderModule"
         + ".mSwitchToPerksButton.click()");
     yield t.untilJs("$('.perks-module').is(':visible')");
-    yield t.frames(60);
-    t.shot("perks");
 });
 
 test("tooltips drop reach lines", function (t) {
