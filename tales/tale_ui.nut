@@ -11,8 +11,6 @@ test("character screen: room for traits, morale instead of reach", function (t) 
     yield t.untilJs("$('.character-screen .skills-module img').length > 12"
         + " && !$('.character-screen').is(':animated')");
     yield t.frames(60);
-    t.eq(t.js("$('.character-screen').hasClass('large') == (window.innerHeight >= 1024)"), true);
-    t.probe("size", t.js("[window.innerHeight, $('.skills-module').height()]"));
     t.eq(t.js("$('.stats-module .rf_reach').length"), 0, "reach bar");
     t.eq(t.js("$('.stats-module').text().indexOf('" +
         ::Const.MoraleStateName[bro.getMoraleState()] + "') >= 0"), true, "morale label");
@@ -76,4 +74,40 @@ test("scrollbar goes away with the bro who needed it", function (t) {
         bars.push(t.js("$('.skills-module .aciSb_bar_v').is(':visible')"));
     }
     t.eq(bars, [true, false]);
+});
+
+// UI scale shrinks the page: 1200 px at 1.3 leave it 923
+test("panel is large whenever its frame fits, statues' heads may not", function (t) {
+    local setScale = function (scale) {
+        local mode = ::Settings.getVideoMode();
+        mode.UIScale = scale;
+        ::Settings.setVideoMode(mode);
+    };
+    local mode = ::Settings.getVideoMode(), got = [];
+    // The original draws no font under 8 px, so rem grows at scales below 1
+    if (mode.Height < 1080) t.skip("needs --config video.width=1920,video.height=1200");
+    local shown = function () {
+        local screen = ::World.State.m.CharacterScreen;
+        return screen.isVisible() && !screen.isAnimating();
+    };
+    local hidden = function () {
+        local screen = ::World.State.m.CharacterScreen;
+        return !screen.isVisible() && !screen.isAnimating();
+    };
+    foreach (height in [1080, 923, 800]) {
+        setScale(mode.Height.tofloat() / height);
+        yield t.untilJs("Math.abs(window.innerHeight - " + height + ") <= 1");
+        ::World.State.showCharacterScreen();
+        yield t.until(shown);
+        // Skills panel height, gaps above and below the frame
+        got.push(t.js("(function () {"
+            + "var box = $('.character-screen-container'), top = box.offset().top;"
+            + "return [$('.skills-module').height(), top,"
+            + " window.innerHeight - top - box.outerHeight()].map(Math.round)})()"));
+        ::World.State.toggleCharacterScreen();
+        yield t.until(hidden);
+    }
+    setScale(mode.UIScale);
+    t.eq(got.slice(0, 2), [[176, 167, 41], [176, 51, -1]]);
+    t.eq(got[2][0], 92, "vanilla panel");
 });

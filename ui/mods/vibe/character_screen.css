@@ -4,6 +4,10 @@
     background-image: url("coui://gfx/ui/skin/vibe_background_inventory_large.png");
     background-size: 142.1rem 99.7rem;
     height: 99.7rem;
+    /* Placed by its bottom, vanilla sets these inline on a low screen */
+    top: auto !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
 }
 .character-screen.large .character-screen-container
 {
