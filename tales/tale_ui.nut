@@ -51,3 +51,29 @@ test("skills of different items share a row, 8 fit", function (t) {
         + "var tops = $('.skills-module img').map(function () { return $(this).offset().top; });"
         + "return tops.get().filter(function (y) { return y == tops[0]; }).length})()"), 8);
 });
+
+test("scrollbar goes away with the bro who needed it", function (t) {
+    ::World.State.showCharacterScreen();
+    yield t.untilJs("$('.character-screen .skills-module img').length > 0"
+        + " && !$('.character-screen').is(':animated')");
+    // Fits only when there are 8 in a row
+    local fits = t.js("$('.character-screen').hasClass('large')") ? 32 : 8;
+    local bars = [];
+    foreach (i, count in [fits + 8, fits]) {
+        t.js("(function () {"
+            + "var source = Screens.WorldCharacterScreen.mDataSource;"
+            + "var bros = source.getBrothersList().filter(function (b) { return b; });"
+            + "var Id = CharacterScreenIdentifier, bro = bros[" + (1 - i) + "];"
+            + "var slots = {}, skills = [];"
+            + "for (var i = 0; i < " + count + "; i++)"
+            + " skills.push({id: 's' + i, imagePath: 'ui/traits/trait_icon_19.png'});"
+            + "for (var slot in Id.ItemSlot) { slots[Id.ItemSlot[slot]] = skills; break; }"
+            + "bro[Id.SkillTypes.ActiveSkills] = slots;"
+            + "bro[Id.SkillTypes.PassiveSkills] = {};"
+            + "bro[Id.SkillTypes.StatusEffects] = {};"
+            + "source.selectedBrotherById(bro[Id.Entity.Id])})()");
+        yield t.frames(60);
+        bars.push(t.js("$('.skills-module .aciSb_bar_v').is(':visible')"));
+    }
+    t.eq(bars, [true, false]);
+});
