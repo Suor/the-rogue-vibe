@@ -12,5 +12,13 @@ mod.queue("<mod_reforged", function () {
     ::include("vibe/vanilla");
 });
 mod.queue(">mod_reforged", function () {
+    ::include("vibe/reach");
     ::include("vibe/shields");
+    ::Hooks.registerLateJS("ui/mods/vibe/reach.js");
 });
+mod.queue(">mod_reforged", function () {
+    ::Vibe.hideReachPerks();
+}, ::Hooks.QueueBucket.AfterHooks);
+mod.queue(">mod_reforged", function () {
+    ::include("vibe/perk_texts");
+}, ::Hooks.QueueBucket.FirstWorldInit);
