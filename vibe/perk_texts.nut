@@ -70,6 +70,9 @@ texts["perk.shield_expert"] <- {
     ]
 };
 
+// Hardened's perks work its own way, its texts only lose the lines on reach
+if (::Hooks.hasMod("mod_hardened")) texts = {};
+
 // MSU encodes the links of parsed texts, each char is its three-digit code
 local function encode(_link) {
     local res = "";

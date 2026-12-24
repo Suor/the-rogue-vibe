@@ -49,7 +49,8 @@ mod.hook("scripts/skills/perks/perk_rf_bolster", function (q) {
     q.m.RequiredWeaponReach = null;
     q.m.RequiredWeaponType = ::Const.Items.WeaponType.Polearm;
 });
-mod.hook("scripts/skills/perks/perk_rf_ghostlike", function (q) {
+// Hardened's Ghostlike has no reach
+if (!::Hooks.hasMod("mod_hardened")) mod.hook("scripts/skills/perks/perk_rf_ghostlike", function (q) {
     q.isDamageEnabled = @() function () {
         if (!hasValidStaminaModifier()) return false;
         local weapon = getContainer().getActor().getMainhandItem();
