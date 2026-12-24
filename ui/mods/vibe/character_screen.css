@@ -25,3 +25,19 @@
 {
     height: 53.5rem;
 }
+
+/* Skills of all items flow together, 8 icons fit into a row */
+.character-screen-container .skills-module .l-skills-group-container,
+.character-screen-container .skills-module .l-skill-groups-container
+{
+    float: none;
+    margin-bottom: 0;
+}
+.character-screen-container .skills-module .skills-row
+{
+    padding-bottom: 0.5rem;
+}
+.character-screen-container .skills-module .l-skill-groups-container > img
+{
+    margin-right: 0.1rem;
+}

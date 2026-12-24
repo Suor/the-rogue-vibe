@@ -32,3 +32,22 @@ test("tooltips drop reach lines", function (t) {
         + "var s = m.mContainer.text(); m.mContainer.empty();"
         + "return [s.indexOf('reach') >= 0, s.indexOf('Kept') >= 0]})()"), [false, true]);
 });
+
+test("skills of different items share a row, 8 fit", function (t) {
+    ::World.State.showCharacterScreen();
+    yield t.untilJs("$('.character-screen .skills-module img').length > 0"
+        + " && !$('.character-screen').is(':animated')");
+    // The scrollbar takes the 8th icon's place
+    t.js("$('.skills-module .skills-row').empty()");
+    yield t.frames(60);
+    t.js("(function () {"
+        + "var m = Screens.WorldCharacterScreen.mCharacterPanelModule.mSkillsModule;"
+        + "var row = m.mActiveSkillsRow, skills = [];"
+        + "for (var i = 0; i < 4; i++)"
+        + " skills.push({id: 's' + i, imagePath: 'ui/traits/trait_icon_19.png'});"
+        + "m.addSkillsDIV(row, 0, skills, true); m.addSkillsDIV(row, 0, skills, true)})()");
+    yield t.frames(60);
+    t.eq(t.js("(function () {"
+        + "var tops = $('.skills-module img').map(function () { return $(this).offset().top; });"
+        + "return tops.get().filter(function (y) { return y == tops[0]; }).length})()"), 8);
+});
