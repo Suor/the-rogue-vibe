@@ -15,6 +15,8 @@ mod.queue(">mod_reforged", function () {
     ::include("vibe/reach");
     ::include("vibe/shields");
     ::Hooks.registerLateJS("ui/mods/vibe/reach.js");
+    ::Hooks.registerLateJS("ui/mods/vibe/character_screen.js");
+    ::Hooks.registerCSS("ui/mods/vibe/character_screen.css");
 });
 mod.queue(">mod_reforged", function () {
     ::Vibe.hideReachPerks();

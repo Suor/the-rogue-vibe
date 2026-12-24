@@ -1,0 +1,27 @@
+/* A taller screen gives the skills panel two more rows, the inventory list gets as much */
+.character-screen.large .character-screen-statuetes
+{
+    background-image: url("coui://gfx/ui/skin/vibe_background_inventory_large.png");
+    background-size: 142.1rem 99.7rem;
+    height: 99.7rem;
+}
+.character-screen.large .character-screen-container
+{
+    height: 87.3rem;
+}
+.character-screen.large .character-screen-container .skills-module
+{
+    height: 17.6rem;
+}
+.character-screen.large .character-screen-container .stats-module
+{
+    height: 29.53%;
+}
+.character-screen.large .character-screen-container .right-panel-module
+{
+    height: 60.7rem;
+}
+.character-screen.large .character-screen-container .inventory-list-module .l-list-container
+{
+    height: 53.5rem;
+}
