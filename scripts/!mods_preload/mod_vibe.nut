@@ -20,6 +20,10 @@ mod.queue(">mod_reforged", ">mod_rosetta", function () {
     ::Hooks.registerLateJS("ui/mods/vibe/character_screen.js");
     ::Hooks.registerCSS("ui/mods/vibe/character_screen.css");
 });
+// Hardened's limit in battle is at least the current formation, 4 more on top of it would pile up
+mod.queue(">mod_reforged", "<mod_hardened", function () {
+    ::include("vibe/roster");
+});
 mod.queue(">mod_reforged", ">backgroundBonuses", ">mod_rosetta", function () {
     ::include("vibe/lucky");
 }, ::Hooks.QueueBucket.Late);
