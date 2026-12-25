@@ -15,6 +15,7 @@ mod.queue(">mod_reforged", ">mod_rosetta", function () {
     ::include("vibe/rosetta_ru");
     ::include("vibe/reach");
     ::include("vibe/shields");
+    ::include("vibe/gladiators");
     ::Hooks.registerLateJS("ui/mods/vibe/reach.js");
     ::Hooks.registerLateJS("ui/mods/vibe/character_screen.js");
     ::Hooks.registerCSS("ui/mods/vibe/character_screen.css");
