@@ -17,6 +17,25 @@ local pairs = [
         en = "Better chances here and there"
         ru = "Шансы получше то тут, то там"
     }
+    {
+        // kill.log.push("Lucky! " + ::Const.UI.getColorizedEntityName(this) + " cheats death");
+        mode = "pattern"
+        en = "Lucky! <name:str_tag> cheats death"
+        ru = "Повезло! <name> обманул смерть"
+    }
+    {
+        // kill.log.push("Lucky! " + ::Const.UI.getColorizedEntityName(kill.lucky)
+        //     + " gets extra loot");
+        mode = "pattern"
+        en = "Lucky! <name:str_tag> gets extra loot"
+        ru = "Повезло! <name> добыл больше трофеев"
+    }
+    {
+        // finds.push(_("Lucky! " + bro.getNameOnly() + " found: " + name));
+        mode = "pattern"
+        en = "Lucky! <name:str> found: <item:str>"
+        ru = "Повезло! <name> нашёл: <item>"
+    }
     // FILE: vibe/perk_texts.nut
     {
         en = "Master combat with axes and disable enemy armaments."

@@ -32,3 +32,16 @@ test("ru: polearm adjacency doesn't mention reach", function (t) {
     local texts = skill.getTooltip().filter(@(_, e) e.id == 10).map(@(e) strip(e.text));
     t.eq(texts, ["-10% шанс попасть по рядом стоящему противнику"]);
 });
+
+test("ru: luck in the combat log and the battle results", function (t) {
+    local name = "[color=#1e468f]Саид[/color]";
+    t.eq([
+        "Lucky! " + name + " cheats death"
+        "Lucky! " + name + " gets extra loot"
+        "Lucky! Саид found: Нож"
+    ].map(::Rosetta._), [
+        "Повезло! " + name + " обманул смерть"
+        "Повезло! " + name + " добыл больше трофеев"
+        "Повезло! Саид нашёл: Нож"
+    ]);
+});
