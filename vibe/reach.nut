@@ -1,4 +1,5 @@
 local mod = ::Vibe.mh;
+local _ = "Rosetta" in getroottable() ? ::Rosetta._ : @(s) s;
 
 ::Const.CharacterProperties.IsAffectedByReach = false;
 
@@ -68,7 +69,7 @@ mod.hook("scripts/skills/special/rf_polearm_adjacency", function (q) {
     q.getTooltip = @(__original) function () {
         local ret = __original();
         local reach = ::Reforged.Mod.Tooltips.parseString(
-            " with lower [Reach|Concept.Reach] than you");
+            _(" with lower [Reach|Concept.Reach] than you"));
         foreach (entry in ret)
             if (entry.id == 10) entry.text = ::MSU.String.replace(entry.text, reach, "");
         return ret;

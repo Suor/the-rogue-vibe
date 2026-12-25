@@ -11,7 +11,8 @@ mod.conflictWith("mod_fix_reforged");
 mod.queue("<mod_reforged", function () {
     ::include("vibe/vanilla");
 });
-mod.queue(">mod_reforged", function () {
+mod.queue(">mod_reforged", ">mod_rosetta", function () {
+    ::include("vibe/rosetta_ru");
     ::include("vibe/reach");
     ::include("vibe/shields");
     ::Hooks.registerLateJS("ui/mods/vibe/reach.js");

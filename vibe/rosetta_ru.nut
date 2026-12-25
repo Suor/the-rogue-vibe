@@ -1,0 +1,159 @@
+local rosetta = {
+    mod = {id = ::Vibe.ID, version = ::Vibe.Version}
+    author = "hackflow"
+    lang = "ru"
+    min_rosetta = "0.6.0"
+}
+
+if (!("Rosetta" in getroottable())) return;
+if ("checkVersion" in ::Rosetta) { if (!::Rosetta.checkVersion(rosetta)) return }
+else if (::Hooks.SQClass.ModVersion(::Rosetta.Version) < ::Hooks.SQClass.ModVersion(rosetta.min_rosetta)) return;
+
+local pairs = [
+    // FILE: scripts/!mods_preload/mod_vibe.nut
+    // en = "The Rogue Vibe"
+    // FILE: vibe/lucky.nut
+    {
+        en = "Better chances here and there"
+        ru = "Шансы получше то тут, то там"
+    }
+    // FILE: vibe/perk_texts.nut
+    {
+        en = "Master combat with axes and disable enemy armaments."
+        ru = "Персонаж становится мастером топора и знает, как вывести из строя вражеское вооружение."
+    }
+    {
+        en = "Axe"
+        ru = "Топор"
+    }
+    {
+        // "Skills build up " + positive("25%") + " less [Fatigue|Concept.Fatigue].",
+        mode = "pattern"
+        en = "Skills build up <n:val_tag> less [Fatigue|Concept.Fatigue]."
+        ru = "Умения накапливают на <n> меньше [усталости|Concept.Fatigue]."
+    }
+    {
+        // "[$ $|Skill+round_swing] gains " + positive("+5%") + " chance to hit.",
+        mode = "pattern"
+        en = "[$ $|Skill+round_swing] gains <n:val_tag> chance to hit."
+        ru = "Шанс попасть умением [Круговой удар|Skill+round_swing] увеличивается на <n>."
+    }
+    {
+        // "[$ $|Skill+split_shield] inflicts " + positive("50%") + " more damage to shields.",
+        mode = "pattern"
+        en = "[$ $|Skill+split_shield] inflicts <n:val_tag> more damage to shields."
+        ru = "Умение [$ $|Skill+split_shield] наносит щитам на <n> больше урона."
+    }
+    {
+        // "The [$ $|Item+longaxe] and [$ $|Item+rf_poleaxe] no longer have a penalty for "
+        // + "attacking targets directly adjacent."
+        en = "The [$ $|Item+longaxe] and [$ $|Item+rf_poleaxe] no longer have a penalty for attacking targets directly adjacent."
+        ru = "[Секира|Item+longaxe] и [Полэкс|Item+rf_poleaxe] больше не получают штрафа при атаке рядом стоящих целей."
+    }
+    {
+        // "Unlocks the [$ $|Skill+rf_bearded_blade_skill] skill which allows you to disarm your "
+        // + "opponents during an attack or when they miss attacks against you."
+        en = "Unlocks the [$ $|Skill+rf_bearded_blade_skill] skill which allows you to disarm your opponents during an attack or when they miss attacks against you."
+        ru = "Становится доступным умение [Бородовидное лезвие|Skill+rf_bearded_blade_skill], позволяющее обезоруживать противников особой атакой или же после их неудачного удара по персонажу."
+    }
+    {
+        en = "Your battle brothers feel confident when you're there backing them up!"
+        ru = "Боевые братья чувствуют себя увереннее, когда вы их поддерживаете!"
+    }
+    {
+        en = "Polearm"
+        ru = "Древковое оружие"
+    }
+    {
+        // "While not [engaged in melee|Concept.ZoneOfControl], whenever you attack, hit or miss, "
+        // + "trigger a Positive [Morale Check|Concept.Morale] for adjacent members of your company "
+        // + "who are not [fleeing|Concept.Morale]."
+        en = "While not [engaged in melee|Concept.ZoneOfControl], whenever you attack, hit or miss, trigger a Positive [Morale Check|Concept.Morale] for adjacent members of your company who are not [fleeing|Concept.Morale]."
+        ru = "Пока персонаж не [вовлечён в ближний бой|Concept.ZoneOfControl], всякий раз при его атаке, успешной или нет, запускается положительная проверка [боевого духа|Concept.Morale] для рядом стоящих братьев вашего отряда, если они не [бегут с поля боя|Concept.Morale]."
+    }
+    {
+        en = "Blink and you'll miss me."
+        ru = "Моргнёшь - и я исчезну!"
+    }
+    {
+        en = "Total armor weight up to 20"
+        ru = "Общий вес брони до 20"
+    }
+    {
+        // "When the number of adjacent allies is greater than or equal to the number of adjacent "
+        // + "enemies, you may ignore [Zone of Control|Concept.ZoneOfControl] for your next "
+        // + "movement action.",
+        en = "When the number of adjacent allies is greater than or equal to the number of adjacent enemies, you may ignore [Zone of Control|Concept.ZoneOfControl] for your next movement action."
+        ru = "Если рядом с персонажем союзников не меньше, чем врагов, он может игнорировать [зоны контроля|Concept.ZoneOfControl] при следующем передвижении."
+    }
+    {
+        // "When wielding a one-handed melee weapon and ending your movement next to a "
+        // + "[surrounded|Concept.Surrounding] enemy, the next attack against that enemy deals "
+        // + positive("25%") + " more damage and " + positive("+20%") + " damage ignoring armor. "
+        // + "This bonus expires upon taking any action other than an attack."
+        mode = "pattern"
+        en = "When wielding a one-handed melee weapon and ending your movement next to a [surrounded|Concept.Surrounding] enemy, the next attack against that enemy deals <dmg:val_tag> more damage and <direct:val_tag> damage ignoring armor. This bonus expires upon taking any action other than an attack."
+        ru = "Если персонаж с одноручным оружием ближнего боя заканчивает передвижение рядом с [окружённым|Concept.Surrounding] врагом, следующая атака по этому врагу наносит на <dmg> больше урона и <direct> урона, игнорирующего броню. Бонус пропадает при любом действии, кроме атаки."
+    }
+    {
+        en = "Learn the ancient art of fighting in a formation."
+        ru = "Научитесь древнему искусству боя в строю."
+    }
+    {
+        en = "Two-Handed Weapon with Piercing Attack, or Shield"
+        ru = "Двуручное оружие с колющей атакой или щит"
+    }
+    {
+        // "Ignore the defense malus from being [surrounded|Concept.Surrounding] by as many enemies "
+        // + "as you have adjacent allies wielding a two-handed weapon with a piercing attack or a "
+        // + "shield. This includes enemies with the [$ $|Perk+perk_backstabber] perk.",
+        en = "Ignore the defense malus from being [surrounded|Concept.Surrounding] by as many enemies as you have adjacent allies wielding a two-handed weapon with a piercing attack or a shield. This includes enemies with the [$ $|Perk+perk_backstabber] perk."
+        ru = "Штраф к защите от [окружения|Concept.Surrounding] не учитывает столько врагов, сколько рядом союзников с двуручным оружием с колющей атакой или щитом. В том числе врагов с навыком [$ $|Perk+perk_backstabber]."
+    }
+    {
+        en = "Does not work with bucklers."
+        ru = "Не работает с баклерами."
+    }
+    {
+        en = "Learn to better deflect hits to the side instead of blocking them head on."
+        ru = "Научись уводить удары в сторону, а не блокировать их в лоб."
+    }
+    {
+        en = "Shield"
+        ru = "Щит"
+    }
+    {
+        // "The shield defense bonus is increased by " + positive("25%") + ". This also applies "
+        // + "to the additional defense bonus of the [$ $|Skill+shieldwall] skill.",
+        mode = "pattern"
+        en = "The shield defense bonus is increased by <n:val_tag>. This also applies to the additional defense bonus of the [$ $|Skill+shieldwall] skill."
+        ru = "Бонус защиты щитом увеличен на <n>. Это также относится к дополнительному бонусу к защите от умения [$ $|Skill+shieldwall]."
+    }
+    {
+        // "Shield damage received is reduced by " + positive("50%") + ".",
+        mode = "pattern"
+        en = "Shield damage received is reduced by <n:val_tag>."
+        ru = "Щит получает на <n> меньше урона."
+    }
+    {
+        en = "Missed attacks against you no longer increase your [Fatigue|Concept.Fatigue]."
+        ru = "Промахи по персонажу больше не увеличивают его [усталость|Concept.Fatigue]."
+    }
+    {
+        // "Unlocks the [$ $|Skill+rf_cover_ally_skill] skill which allows you to target an ally "
+        // + "to allow them to move 1 tile ignoring [Zone of Control|Concept.ZoneOfControl] on "
+        // + "their [turn|Concept.Turn] while improving their position in the turn order in the "
+        // + "next [round|Concept.Round]."
+        en = "Unlocks the [$ $|Skill+rf_cover_ally_skill] skill which allows you to target an ally to allow them to move 1 tile ignoring [Zone of Control|Concept.ZoneOfControl] on their [turn|Concept.Turn] while improving their position in the turn order in the next [round|Concept.Round]."
+        ru = "Становится доступным умение [Прикрыть союзника|Skill+rf_cover_ally_skill], позволяющее союзнику в свой [ход|Concept.Turn] переместиться на 1 клетку, игнорируя [зоны контроля|Concept.ZoneOfControl], и улучшающее его позицию в очерёдности действий следующего [хода боя|Concept.Round]."
+    }
+    // FILE: vibe/reach.nut
+    {
+        en = " with lower [Reach|Concept.Reach] than you"
+        ru = ", с [досягаемостью|Concept.Reach] ниже, чем у персонажа"  // as in Reforged's Russian build
+    }
+    // FILE: vibe/vanilla.nut
+    // en = "Condition"
+    // en = "create"
+]
+::Rosetta.add(rosetta, pairs);
