@@ -55,7 +55,8 @@ test("scrollbar goes away with the bro who needed it", function (t) {
     yield t.untilJs("$('.character-screen .skills-module img').length > 0"
         + " && !$('.character-screen').is(':animated')");
     // Fits only when there are 8 in a row
-    local fits = t.js("$('.character-screen').hasClass('large')") ? 32 : 8;
+    local fits = t.js("$('.character-screen').hasClass('large') ? 32"
+        + " : $('.character-screen').hasClass('medium') ? 24 : 8");
     local bars = [];
     foreach (i, count in [fits + 8, fits]) {
         t.js("(function () {"
@@ -94,7 +95,7 @@ test("panel is large whenever its frame fits, statues' heads may not", function 
         local screen = ::World.State.m.CharacterScreen;
         return !screen.isVisible() && !screen.isAnimating();
     };
-    foreach (height in [1080, 923, 800]) {
+    foreach (height in [1080, 923, 830, 800]) {
         setScale(mode.Height.tofloat() / height);
         yield t.untilJs("Math.abs(window.innerHeight - " + height + ") <= 1");
         ::World.State.showCharacterScreen();
@@ -108,6 +109,6 @@ test("panel is large whenever its frame fits, statues' heads may not", function 
         yield t.until(hidden);
     }
     setScale(mode.UIScale);
-    t.eq(got.slice(0, 2), [[176, 167, 41], [176, 51, -1]]);
-    t.eq(got[2][0], 92, "vanilla panel");
+    t.eq(got.slice(0, 3), [[176, 167, 41], [176, 51, -1], [136, 3, -1]]);
+    t.eq(got[3][0], 92, "vanilla panel");
 });

@@ -4,7 +4,10 @@
     background-image: url("coui://gfx/ui/skin/vibe_background_inventory_large.png");
     background-size: 142.1rem 99.7rem;
     height: 99.7rem;
-    /* Placed by its bottom, vanilla sets these inline on a low screen */
+}
+/* Placed by its bottom, vanilla sets these inline on a low screen */
+.character-screen.taller .character-screen-statuetes
+{
     top: auto !important;
     margin-top: 0 !important;
     margin-bottom: 0 !important;
@@ -28,6 +31,34 @@
 .character-screen.large .character-screen-container .inventory-list-module .l-list-container
 {
     height: 53.5rem;
+}
+
+/* One more row where two don't fit */
+.character-screen.medium .character-screen-statuetes
+{
+    background-image: url("coui://gfx/ui/skin/vibe_background_inventory_medium.png");
+    background-size: 142.1rem 95.2rem;
+    height: 95.2rem;
+}
+.character-screen.medium .character-screen-container
+{
+    height: 82.8rem;
+}
+.character-screen.medium .character-screen-container .skills-module
+{
+    height: 13.6rem;
+}
+.character-screen.medium .character-screen-container .stats-module
+{
+    height: 30.9%;
+}
+.character-screen.medium .character-screen-container .right-panel-module
+{
+    height: 56.2rem;
+}
+.character-screen.medium .character-screen-container .inventory-list-module .l-list-container
+{
+    height: 49rem;
 }
 
 /* Skills of all items flow together, 8 icons fit into a row */

@@ -1,12 +1,18 @@
 (function () {
-    // Large when the frame, the lower 873 of 997 px, fits. Its bottom stays on the screen,
+    // The largest whose frame fits. Its bottom stays on the screen,
     // so the statues' heads are what gets cut
+    var sizes = [
+        {name: 'large', frame: 873, full: 997},
+        {name: 'medium', frame: 828, full: 952}
+    ];
     var show = CharacterScreen.prototype.show;
     CharacterScreen.prototype.show = function (_data) {
-        var height = window.innerHeight, large = height >= 873;
-        this.mContainer.toggleClass('large', large);
+        var height = window.innerHeight;
+        var size = sizes.filter(function (s) { return height >= s.frame; })[0];
+        this.mContainer.removeClass('taller large medium')
+            .addClass(size ? 'taller ' + size.name : '');
         this.mCharacterScreenStatuetes.css('bottom',
-            large ? Math.max(0, (height - 997) / 2) : '');
+            size ? Math.max(0, (height - size.full) / 2) : '');
         show.call(this, _data);
     };
 
