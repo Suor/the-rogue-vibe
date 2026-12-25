@@ -174,5 +174,11 @@ local pairs = [
     // FILE: vibe/vanilla.nut
     // en = "Condition"
     // en = "create"
+    // FILE: vibe/variety.nut
+    // en = "seen"
+    // en = "MSU#<def.ID>#<this.File>"
+    // en = "MSU#mod_fixes#<this.File>"
+    // en = "Contracts"
+    // en = "Events"
 ]
 ::Rosetta.add(rosetta, pairs);

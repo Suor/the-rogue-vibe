@@ -24,6 +24,11 @@ mod.queue(">mod_reforged", ">mod_rosetta", function () {
 mod.queue(">mod_reforged", "<mod_hardened", function () {
     ::include("vibe/roster");
 });
+// Hardened sets the weights of contracts, ours go on top
+mod.queue(">mod_reforged", ">mod_hardened", function () {
+    def.msu <- ::MSU.Class.Mod(def.ID, def.Version, def.Name);
+    ::include("vibe/variety");
+});
 mod.queue(">mod_reforged", ">backgroundBonuses", ">mod_rosetta", function () {
     ::include("vibe/lucky");
 }, ::Hooks.QueueBucket.Late);
