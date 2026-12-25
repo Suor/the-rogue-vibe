@@ -18,6 +18,9 @@ mod.queue(">mod_reforged", function () {
     ::Hooks.registerLateJS("ui/mods/vibe/character_screen.js");
     ::Hooks.registerCSS("ui/mods/vibe/character_screen.css");
 });
+mod.queue(">mod_reforged", ">backgroundBonuses", function () {
+    ::include("vibe/lucky");
+}, ::Hooks.QueueBucket.Late);
 mod.queue(">mod_reforged", function () {
     ::Vibe.hideReachPerks();
 }, ::Hooks.QueueBucket.AfterHooks);
