@@ -20,6 +20,46 @@ mod.hook("scripts/items/shields/shield", function (q) {
     }
 });
 
+local COLORS_RESOLVE = 5;
+local COLORS_VALUE = 1.1;
+
+// The variant a paint set gives, by shield and banner
+local ourVariants = {};
+local function inOurColors(_shield) {
+    // a scenario battle has no company
+    if (!("onPaintInCompanyColors" in _shield) || !("Assets" in ::World)
+        || ::World.Assets == null) return false;
+    local key = _shield.ClassName + ":" + ::World.Assets.getBannerID();
+    if (!(key in ourVariants)) {
+        local painted = ::new(::IO.scriptFilenameByHash(_shield.ClassNameHash));
+        painted.onPaintInCompanyColors();
+        ourVariants[key] <- painted.m.Variant;
+    }
+    return _shield.m.Variant == ourVariants[key];
+}
+
+mod.hook("scripts/items/shields/shield", function (q) {
+    q.onUpdateProperties = @(__original) function (_properties) {
+        __original(_properties);
+        if (inOurColors(this)) _properties.Bravery += COLORS_RESOLVE;
+    }
+    q.getValue = @(__original) function () {
+        local value = __original();
+        return inOurColors(this) ? ::Math.round(value * COLORS_VALUE) : value;
+    }
+    q.getTooltip = @(__original) function () {
+        local ret = __original();
+        if (inOurColors(this)) ret.push({
+            id = 10
+            type = "text"
+            icon = "ui/icons/bravery.png"
+            text = ::MSU.Text.colorPositive("+" + COLORS_RESOLVE)
+                + " Resolve for the company colors"
+        });
+        return ret;
+    }
+});
+
 // Reforged's own shield, its condition is on the scale of the doubled ancient ones
 mod.hook("scripts/items/shields/rf_draugr/rf_draugr_round_shield", function (q) {
     q.create = @(__original) function () {

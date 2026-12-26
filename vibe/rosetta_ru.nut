@@ -171,6 +171,14 @@ local pairs = [
         en = " with lower [Reach|Concept.Reach] than you"
         ru = ", с [досягаемостью|Concept.Reach] ниже, чем у персонажа"  // as in Reforged's Russian build
     }
+    // FILE: vibe/shields.nut
+    {
+        // text = ::MSU.Text.colorPositive("+" + COLORS_RESOLVE)
+        //     + " Resolve for the company colors"
+        mode = "pattern"
+        en = "<n:val_tag> Resolve for the company colors"
+        ru = "<n> к решимости за цвета отряда"
+    }
     // FILE: vibe/vanilla.nut
     // en = "Condition"
     // en = "create"

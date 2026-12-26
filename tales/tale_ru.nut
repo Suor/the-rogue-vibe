@@ -25,6 +25,14 @@ test("ru: the lucky trait", function (t) {
     t.eq(tooltip.top().text, "Шансы получше то тут, то там");
 });
 
+test("ru: a shield in the company colors", function (t) {
+    local shield = ::new("scripts/items/shields/kite_shield");
+    shield.onPaintInCompanyColors();
+    local tooltip = ::Rosetta.translateTooltip(shield.getTooltip());
+    local line = tooltip.filter(@(_, e) "icon" in e && e.icon == "ui/icons/bravery.png")[0];
+    t.eq(strip(line.text), "+5 к решимости за цвета отряда");
+});
+
 test("ru: polearm adjacency doesn't mention reach", function (t) {
     local bro = t.roster()[0];
     ::Tales.equip(bro, "scripts/items/weapons/billhook");

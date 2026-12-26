@@ -73,3 +73,51 @@ test("a named shield from a Reforged save gets vanilla condition", function (t) 
 test("a thrown spear doesn't tire the shield bearer", function (t) {
     t.eq(::new("scripts/skills/actives/throw_spear_skill").m.FatigueDamage, 0);
 });
+
+// In the company colors as painted by a paint set, or another variant
+local function painted(_script, _ours) {
+    local shield = ::new("scripts/items/shields/" + _script);
+    if (_ours) shield.onPaintInCompanyColors(); else shield.setVariant(1);
+    return shield;
+}
+
+test("a shield in the company colors gives 5 resolve and costs a bit more", function (t) {
+    local bro = t.roster()[0];
+    local bare = bro.getBravery();
+    foreach (script, value in {wooden_shield = 110, kite_shield = 220, heater_shield = 275}) {
+        local plain = painted(script, false), ours = painted(script, true);
+        ::Tales.equip(bro, plain);
+        t.eq([bro.getBravery() - bare, plain.getValue()], [0, plain.m.Value], script);
+        ::Tales.equip(bro, ours);
+        t.eq([bro.getBravery() - bare, ours.getValue()], [5, value], script + " in our colors");
+    }
+    bro.getItems().unequip(bro.getItems().getItemAtSlot(::Const.ItemSlot.Offhand));
+    t.eq(bro.getBravery(), bare, "taken off");
+});
+
+test("the tooltip tells of the company colors", function (t) {
+    local told = @(_shield) _shield.getTooltip()
+        .filter(@(_, e) "icon" in e && e.icon == "ui/icons/bravery.png").map(@(e) e.text);
+    t.eq(told(painted("kite_shield", true)),
+        [::MSU.Text.colorPositive("+5") + " Resolve for the company colors"]);
+    t.eq(told(painted("kite_shield", false)), []);
+    t.eq(told(::new("scripts/items/shields/named/named_dragon_shield")), []);
+});
+
+test("another banner makes other colors ours", function (t) {
+    local shield = painted("kite_shield", true), banner = ::World.Assets.getBannerID();
+    ::World.Assets.m.BannerID = banner == 1 ? 2 : 1;
+    t.eq(shield.getValue(), 200);
+    shield.onPaintInCompanyColors();
+    t.eq(shield.getValue(), 220);
+    ::World.Assets.m.BannerID = banner;
+});
+
+test("the resolve for the company colors stays after a load", function (t) {
+    local bro = t.roster()[0], name = bro.getName();
+    ::Tales.equip(bro, painted("kite_shield", true));
+    local bravery = bro.getBravery();
+    t.save("colors");
+    yield t.load("colors");
+    t.eq(::Tales.byName(name).getBravery(), bravery);
+});
