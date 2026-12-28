@@ -3,6 +3,7 @@
 //       mod_hackflows_perks@dev mod_bro_studio@dev
 // needs: ui
 // allow-padding: .random-perk-popup its title and Cancel are centered between frame and cards
+// allow-padding: .vibe-favor-popup its title is closer to the frame, as in the game
 
 local perks = "Screens.WorldCharacterScreen.mRightPanelModule.mPerksModule";
 local Attributes = ["Hitpoints" "Bravery" "Stamina" "Initiative"
