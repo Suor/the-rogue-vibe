@@ -53,7 +53,16 @@
     line-height: 3.0rem;
     text-align: center;
 }
-/* The bars give place to one more button */
+/* The bars and the sides give place to more buttons */
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .levelup-container
+{
+    padding-left: 3.6rem;
+    padding-right: 3.6rem;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .levelup-container .column
+{
+    width: 26.2rem;
+}
 .character-screen .ui-control.popup-dialog.vibe-favor-popup
     .levelup-container .row > .l-progressbar-container
 {
@@ -63,7 +72,7 @@
     .levelup-container .row > .l-increase-button-container
 {
     left: 13.2rem;
-    width: 8.6rem;
+    width: 12.6rem;
 }
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-favor-button
 {
@@ -73,13 +82,27 @@
 }
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-favor-button + .vibe-favor-button
 {
-    margin-left: 0.2rem;
+    margin-left: -0.2rem;
 }
-.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-favored
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-favor-button img
 {
-    box-shadow: 0 0 0 0.2rem #f0b121;
+    top: 0;
+    height: 1.7rem;
 }
-.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-excluded
+/* One of several is chosen, the rest are gray */
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .button-8:not(.is-active)
 {
-    box-shadow: 0 0 0 0.2rem #d8342a;
+    background-image: url("coui://gfx/ui/skin/lvl_up_button_inactive.png");
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .button-8:not(.is-active):hover
+{
+    background-image: url("coui://gfx/ui/skin/lvl_up_button_default.png");
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .button-8:not(.is-active) > *
+{
+    opacity: 0.4;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .button-8:not(.is-active):hover > *
+{
+    opacity: 1;
 }

@@ -142,7 +142,9 @@
         takeCard.call(this, _card);
     };
 
-    // The usual level up dialog with + and - in place of the rolls
+    // The usual level up dialog with a choice in place of the rolls: excluded, neutral, favored
+    var SIGNS = [{Sign: '-', Icon: 'ui/icons/cancel.png'}, {Sign: '0', Text: '~'},
+                 {Sign: '+', Icon: 'ui/buttons/time_fast.png'}];
     Perks.showVibeFavor = function () {
         var self = this, source = this.mDataSource, vibe = source.getSelectedBrother().vibe;
         var favor = ['0', '0', '0', '0', '0', '0', '0', '0'];
@@ -152,7 +154,7 @@
         };
 
         source.notifyBackendPopupDialogIsVisible(true);
-        var dialog = $('.character-screen').createPopupDialog(vibe.Texts.LevelUp, null, null,
+        var dialog = $('.character-screen').createPopupDialog(vibe.Texts.FavorTitle, null, null,
             'levelup-popup vibe-favor-popup');
         dialog.addPopupDialogSubHeader($('<div class="vibe-favor-text text-font-normal'
             + ' font-color-description"/>').text(vibe.Texts.Favor));
@@ -161,20 +163,20 @@
             save(self);
             close(_dialog);
             self.rollRandomPerk();
-        }, true);
+        });
         dialog.addPopupDialogCancelButton(close);
         dialog.addPopupDialogContent(headerOf(this).createLevelUpDialogContent());
 
         attributesOf(this).forEach(function (a, i) {
             var box = a.Button.parent().empty();
-            var buttons = ['+', '-'].map(function (sign) {
+            SIGNS.forEach(function (s) {
                 var layout = $('<div class="vibe-favor-button"/>').appendTo(box);
-                return layout.createTextButton(sign == '-' ? '\u2212' : sign, function () {
-                    favor[i] = favor[i] == sign ? '0' : sign;
-                    buttons[0].toggleClass('vibe-favored', favor[i] == '+');
-                    buttons[1].toggleClass('vibe-excluded', favor[i] == '-');
-                    dialog.findPopupDialogOkButton().enableButton(/[+-]/.test(favor.join('')));
-                }, 'font-bold', 8);
+                layout.createTextButton(s.Text, function (_button) {
+                    favor[i] = s.Sign;
+                    box.find('.ui-control').removeClass('is-active');
+                    _button.addClass('is-active');
+                }, 'font-bold', 8, s.Icon && Path.GFX + s.Icon)
+                    .toggleClass('is-active', favor[i] == s.Sign);
             });
         });
     };

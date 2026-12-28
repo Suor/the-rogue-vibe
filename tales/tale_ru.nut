@@ -56,8 +56,9 @@ test("ru: luck in the combat log and the loot", function (t) {
 
 test("ru: the level up, its key and the locked setting of Random Perk", function (t) {
     local texts = ::UIDataHelper.convertEntityToUIData(t.roster()[0], null).vibe.Texts;
-    t.eq([texts.LevelUp, texts.Favor],
-        ["Новый уровень", "Что он любит развивать, а что нет? Это на всю жизнь!"]);
+    t.eq([texts.LevelUp, texts.FavorTitle, texts.Favor],
+        ["Новый уровень", "Выбери склонности",
+         "Что он любит развивать, а что нет? Это на всю жизнь!"]);
     local tip = @(_mod, _id) ::TooltipScreen.getTooltipEvents().onQueryMSUTooltipData({
         modId = "mod_msu", elementId = "ModSettings.Element.Tooltip"
         elementModId = _mod, settingsElementId = _id

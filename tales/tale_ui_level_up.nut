@@ -49,14 +49,18 @@ test("a level up asks for favors once, then a card gives a perk and 3 attributes
     yield t.until(isOpen, 300, "the screen is open");
     local rolls = bro.m.Attributes.map(@(a) a[0]);
     t.js("$('.level-container').click(), true");
-    yield t.untilJs("$('.vibe-favor-popup .vibe-favor-button').length == 16");
+    yield t.untilJs("$('.vibe-favor-popup .vibe-favor-button').length == 24");
     t.eq(t.js(perks + ".isVisible()"), true, "on the perks tab");
     local ok = "$('.vibe-favor-popup').parent().findPopupDialogOkButton()";
-    t.eq(t.js(ok + ".isEnabled()"), false, "nothing is picked yet");
-    // By rows: Hitpoints for, Bravery for and no more, Initiative against,
+    local picked = @(t) t.js("$('.vibe-favor-button .ui-control').get().map(function (b, i) {"
+        + " return $(b).hasClass('is-active') ? i % 3 : -1 })"
+        + ".filter(function (i) { return i >= 0 })");
+    t.eq(picked(t), [1 1 1 1 1 1 1 1], "all are neutral");
+    // By rows: Hitpoints for, Bravery for and back, Initiative against,
     // Ranged Skill against, then for
-    foreach (i in [0, 4, 4, 7, 11, 10])
+    foreach (i in [2, 8, 7, 9, 15, 17])
         t.js("$('.vibe-favor-popup .vibe-favor-button .ui-control').eq(" + i + ").click(), true");
+    t.eq(picked(t), [2 1 1 0 1 2 1 1]);
     t.js(ok + ".click(), true");
     yield t.untilJs("$('.random-perk-lit').length > 0", 120);
     t.eq(t.js("$('.vibe-favor-popup').length"), 0, "the question is closed");

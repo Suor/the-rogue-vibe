@@ -31,6 +31,10 @@ local pairs = [
         ru = "Новый уровень"
     }
     {
+        en = "Choose Inclinations"
+        ru = "Выбери склонности"
+    }
+    {
         en = "Favor some attributes, exclude others. This is for life!"
         ru = "Что он любит развивать, а что нет? Это на всю жизнь!"
     }

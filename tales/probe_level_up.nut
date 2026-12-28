@@ -43,7 +43,7 @@ foreach (name in ["cards3", "ups3", "ups4", "cards4", "perks", "cards1", "vetera
         if (asks) {
             t.js("$('.level-container').click(), true");
             yield t.untilJs("$('.vibe-favor-popup').length > 0");
-            foreach (i in [0, 5, 10])
+            foreach (i in [2, 6, 17])
                 t.js("$('.vibe-favor-popup .vibe-favor-button .ui-control').eq(" + i
                     + ").click(), true");
             yield t.frames(20);

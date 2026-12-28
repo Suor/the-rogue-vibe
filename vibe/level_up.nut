@@ -57,6 +57,7 @@ mod.hook("scripts/ui/global/data_helper", function (q) {
             Mins = ::Const.AttributesLevelUp.map(@(a) a.Min)
             Texts = {
                 LevelUp = _("Level Up")
+                FavorTitle = _("Choose Inclinations")
                 Favor = _("Favor some attributes, exclude others. This is for life!")
             }
         };
