@@ -31,7 +31,7 @@
     function save(_perks) {
         var brother = _perks.mDataSource.getSelectedBrother();
         SQ.call(_perks.mDataSource.mSQHandle, 'onVibeLevelUpSave',
-            [brother.id, brother.vibe.Favor, brother.vibe.Ups]);
+            [brother.id, brother.vibe.Favor, brother.vibe.Ups, brother.vibe.Draft]);
     }
 
     function deal(_rolls, _vibe) {
@@ -148,7 +148,7 @@
                  {Sign: '+', Icon: 'ui/buttons/time_fast.png'}];
     Perks.showVibeFavor = function () {
         var self = this, source = this.mDataSource, vibe = source.getSelectedBrother().vibe;
-        var favor = ['0', '0', '0', '0', '0', '0', '0', '0'];
+        var favor = (vibe.Draft || '00000000').split('');
         var close = function (_dialog) {
             _dialog.destroyPopupDialog();
             source.notifyBackendPopupDialogIsVisible(false);
@@ -161,6 +161,7 @@
             + ' font-color-description"/>').text(vibe.Texts.Favor));
         dialog.addPopupDialogOkButton(function (_dialog) {
             vibe.Favor = favor.join('');
+            vibe.Draft = '';
             save(self);
             close(_dialog);
             self.rollRandomPerk();
@@ -177,6 +178,8 @@
                 var layout = $('<div class="vibe-favor-button"/>').appendTo(box);
                 layout.createTextButton(s.Text, function (_button) {
                     favor[i] = s.Sign;
+                    vibe.Draft = favor.join('');
+                    save(self);
                     box.find('.ui-control').removeClass('is-active');
                     _button.addClass('is-active');
                 }, s.Icon ? '' : 'vibe-neutral font-bold', 8, s.Icon && Path.GFX + s.Icon)

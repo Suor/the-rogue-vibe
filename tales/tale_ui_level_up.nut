@@ -19,7 +19,7 @@ local open = function (_t, _levelUps, _perkPoints, _favor = null) {
     bro.setPerkPoints(_perkPoints);
     bro.m.Attributes = [];
     bro.fillAttributeLevelUpValues(10);
-    foreach (flag in ["Vibe.Favor" "Vibe.Ups" "RandomPerk.Offer" "RandomPerk.Rejected"])
+    foreach (flag in ["Vibe.Favor" "Vibe.Draft" "Vibe.Ups" "RandomPerk.Offer" "RandomPerk.Rejected"])
         bro.getFlags().remove(flag);
     if (_favor != null) bro.getFlags().set("Vibe.Favor", _favor);
     ::World.State.showCharacterScreen();
@@ -33,6 +33,15 @@ local press = @(_t, _code) _t.js("$(document).trigger($.Event('keyup', {keyCode:
     + _code + "})), true");
 // The game keeps a screen with a popup open, for the next test too
 local cancel = @(_t) _t.js("$('.random-perk-popup').findPopupDialogCancelButton().click(), true");
+
+// The inclinations dialog: its button and what is chosen in each row, 0 to 2
+local favorButton = @(_t, _name) _t.js("$('.vibe-favor-popup').parent().findPopupDialog"
+    + _name + "Button().click(), true");
+local picked = @(_t) _t.js("$('.vibe-favor-button .ui-control').get().map(function (b, i) {"
+    + " return $(b).hasClass('is-active') ? i % 3 : -1 })"
+    + ".filter(function (i) { return i >= 0 })");
+local pick = @(_t, _i) _t.js("$('.vibe-favor-popup .vibe-favor-button .ui-control').eq("
+    + _i + ").click(), true");
 
 // The attributes and rolls on each card, by icons
 local upsOf = @(_t) _t.js("(function () {"
@@ -51,17 +60,12 @@ test("a level up asks for favors once, then a card gives a perk and 3 attributes
     t.js("$('.level-container').click(), true");
     yield t.untilJs("$('.vibe-favor-popup .vibe-favor-button').length == 24");
     t.eq(t.js(perks + ".isVisible()"), true, "on the perks tab");
-    local ok = "$('.vibe-favor-popup').parent().findPopupDialogOkButton()";
-    local picked = @(t) t.js("$('.vibe-favor-button .ui-control').get().map(function (b, i) {"
-        + " return $(b).hasClass('is-active') ? i % 3 : -1 })"
-        + ".filter(function (i) { return i >= 0 })");
     t.eq(picked(t), [1 1 1 1 1 1 1 1], "all are neutral");
     // By rows: Hitpoints for, Bravery for and back, Initiative against,
     // Ranged Skill against, then for
-    foreach (i in [2, 8, 7, 9, 15, 17])
-        t.js("$('.vibe-favor-popup .vibe-favor-button .ui-control').eq(" + i + ").click(), true");
+    foreach (i in [2, 8, 7, 9, 15, 17]) pick(t, i);
     t.eq(picked(t), [2 1 1 0 1 2 1 1]);
-    t.js(ok + ".click(), true");
+    favorButton(t, "Ok");
     yield t.untilJs("$('.random-perk-lit').length > 0", 120);
     t.eq(t.js("$('.vibe-favor-popup').length"), 0, "the question is closed");
     yield t.untilJs("$('.random-perk-card').length == 3", 1200);
@@ -214,6 +218,30 @@ test("weights: favored x5, excluded x0.2, " + c.Name, function (t) {
     cancel(t);
 });
 }
+
+test("inclinations chosen are there after a cancel and a reload", function (t) {
+    open(t, 1, 0);
+    yield t.until(isOpen, 300, "the screen is open");
+    press(t, 85);
+    foreach (i in [2, 9]) pick(t, i);
+    favorButton(t, "Cancel");
+    yield t.untilJs("$('.popup-dialog').length == 0");
+    press(t, 85);
+    t.eq(picked(t), [2 1 1 0 1 1 1 1], "after a cancel");
+    pick(t, 23);
+    favorButton(t, "Cancel");
+    ::World.State.m.CharacterScreen.hide();
+    t.save("draft");
+    yield t.load("draft");
+    ::World.State.showCharacterScreen();
+    yield t.until(isOpen, 300, "the screen is open");
+    press(t, 85);
+    t.eq(picked(t), [2 1 1 0 1 1 1 2], "after a reload");
+    favorButton(t, "Ok");
+    yield t.untilJs("$('.random-perk-card').length == 3");
+    t.eq(t.roster()[0].getFlags().get("Vibe.Favor"), "+00-000+");
+    cancel(t);
+});
 
 test("the cards survive a reload", function (t) {
     open(t, 1, 1, "+000-000");

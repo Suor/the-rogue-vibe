@@ -54,8 +54,8 @@ local function getChoices(_bro) {
 }
 
 // What a brother favors and excludes, a char per attribute: "+", "-" or "0",
-// and the attributes on the cards offered to him: "0,2,4,5,6;..."
-local FAVOR = "Vibe.Favor", UPS = "Vibe.Ups";
+// the same not confirmed yet, and the attributes on the cards offered to him: "0,2,4,5,6;..."
+local FAVOR = "Vibe.Favor", DRAFT = "Vibe.Draft", UPS = "Vibe.Ups";
 
 mod.hook("scripts/ui/global/data_helper", function (q) {
     q.convertEntityToUIData = @(__original) function (_entity, _activeEntity) {
@@ -65,6 +65,7 @@ mod.hook("scripts/ui/global/data_helper", function (q) {
         ret.vibe <- {
             Choices = getChoices(_entity)
             Favor = flags.has(FAVOR) ? flags.get(FAVOR) : ""
+            Draft = flags.has(DRAFT) ? flags.get(DRAFT) : ""
             Ups = flags.has(UPS) ? flags.get(UPS) : ""
             Mins = ::Const.AttributesLevelUp.map(@(a) a.Min)
             Texts = {
@@ -81,6 +82,7 @@ mod.hook("scripts/ui/screens/character/character_screen", function (q) {
         local flags = ::Tactical.getEntityByID(_data[0]).getFlags();
         flags.set(FAVOR, _data[1]);
         flags.set(UPS, _data[2]);
+        flags.set(DRAFT, _data[3]);
     }
 });
 
