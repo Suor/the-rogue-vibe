@@ -28,7 +28,7 @@ test("traits and backgrounds change how many cards there are, 1 to 4", function 
         foreach (script in scripts) bro.getSkills().add(::new("scripts/skills/" + script));
         got.push(choicesOf(bro));
     }
-    t.eq(got, [3 4 2 2 2 4 2 2 1 1 4]);
+    t.eq(got, [3 4 2 2 2 4 3 2 1 1 4]);
 });
 
 test("wild backgrounds take one card away, learned ones add one", function (t) {

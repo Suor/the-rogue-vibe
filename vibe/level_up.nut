@@ -20,7 +20,6 @@ local CHANGES = {
     ["background.hackflows_berserker"] = -1,
     ["background.historian"] = 1,
     ["background.apprentice"] = 1,
-    ["trait.cocky"] = -1,
     ["trait.old"] = -1,
     // Crock Pot, Pandora's Hobby, Nonhuman Recruits
     ["trait.cp_creative"] = 1,
