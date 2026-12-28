@@ -83,9 +83,8 @@ mod.hook("scripts/ui/screens/character/character_screen", function (q) {
 });
 
 mod.hook("scripts/entity/tactical/player", function (q) {
-    // Unscaled is a fixed amount, from events and potions
     q.addXP = @(__original) function (_xp, _scale = true) {
-        __original(_scale ? _xp * XP_MULT : _xp, _scale);
+        __original(_xp * XP_MULT, _scale);
     }
     // Brothers from before the mod have rolls up to level 11 only, the rest go after them
     q.onDeserialize = @(__original) function (_in) {

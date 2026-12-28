@@ -58,7 +58,7 @@ test(script + " changes the number of cards at random each level", function (t) 
 });
 }
 
-test("battles give twice the experience, events as much as before", function (t) {
+test("battles and events give twice the experience", function (t) {
     // Hardened has raised it itself
     local mult = 2 * (::Hooks.hasMod("mod_hardened") ? 1.0 : 0.85);
     local bro = hire("farmhand");
@@ -67,7 +67,7 @@ test("battles give twice the experience, events as much as before", function (t)
     local unscaled = bro.m.XP;
     bro.m.XP = 0;
     bro.addXP(1000);
-    t.eq([unscaled, bro.m.XP], [1000, ::Math.floor(1000 * mult
+    t.eq([unscaled, bro.m.XP], [2000, ::Math.floor(1000 * mult
         * ::Const.Difficulty.XPMult[::World.Assets.getDifficulty()] * ::World.Assets.m.XPMult)]);
 });
 
