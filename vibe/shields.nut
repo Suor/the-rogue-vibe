@@ -74,6 +74,24 @@ mod.hook("scripts/items/shields/special/craftable_schrat_shield", function (q) {
     q.m.SpawnSaplingConditionLoss = 15;
 });
 
+// Camps and Artifacts' shields: vanilla condition and the one it gives them under Reforged
+local artifacts = {
+    artifact_golden_round_shield = [50, 300]
+    artifact_orc_heavy_shield = [72, 300]
+    artifact_schract_shield = [48, 180]
+    artifact_sipar_shield = [60, 300]
+}
+mod.hookTree("scripts/items/shields/shield", function (q) {
+    q.create = @(__original) function () {
+        __original();
+        if (!(ClassName in artifacts)) return;
+        local row = artifacts[ClassName];
+        // A roll doubles it at most, 3.6.2 and older leave it vanilla
+        if (m.ConditionMax <= row[0] * 2) return;
+        m.Condition = m.ConditionMax = ::Math.round(m.ConditionMax * row[0] / row[1]) * 1.0;
+    }
+});
+
 ::Vibe.restoreVanilla("scripts/items/shields/named/named_shield");
 mod.hook("scripts/items/shields/named/named_shield", function (q) {
     q.onDeserialize = @(__original) function (_in) {
