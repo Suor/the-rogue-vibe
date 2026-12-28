@@ -20,6 +20,16 @@ local CHANGES = {
     ["background.apprentice"] = 1,
     ["trait.cocky"] = -1,
     ["trait.old"] = -1,
+    // Crock Pot, Pandora's Hobby, Nonhuman Recruits
+    ["trait.cp_creative"] = 1,
+    ["trait.ph_keener_trait"] = 1,
+    ["background.ph_converted_barbarian"] = -1,
+    ["background.nhr_orc_young"] = -1,
+    ["background.nhr_orc_warrior"] = -1,
+    ["background.nhr_orc_berserker"] = -1,
+    ["background.nhr_unhold"] = -1,
+    ["background.nhr_unhold_bog"] = -1,
+    ["background.nhr_unhold_frost"] = -1,
 };
 // From and to, another one each level
 local RANDOM_CHANGES = {
