@@ -37,11 +37,17 @@ mod.queue(">mod_random_perk", ">mod_hardened", ">mod_rosetta", function () {
 mod.queue(">mod_random_perk", ">mod_rosetta", function () {
     def.msu.Keybinds.addJSKeybind("level_up", "u", "Level up",
         "On the character screen, offers cards to choose a level up from.");
-    // Rosetta doesn't know a description with a lock reason added
-    local _ = "Rosetta" in getroottable() ? ::Rosetta._ : @(s) s;
-    local choices = ::RandomPerk.Mod.ModSettings.getSetting("choices");
-    choices.setDescription(_(choices.Description));
-    choices.lock(_("The Rogue Vibe sets it by a brother's traits"));
+    // MSU gives a setting its saved value here, a locked one won't take it
+    mod.hook("scripts/root_state", function (q) {
+        q.onInit = @(__original) function () {
+            __original();
+            // Rosetta doesn't know a description with a lock reason added
+            local _ = "Rosetta" in getroottable() ? ::Rosetta._ : @(s) s;
+            local choices = ::RandomPerk.Mod.ModSettings.getSetting("choices");
+            choices.setDescription(_(choices.Description));
+            choices.lock(_("The Rogue Vibe sets it by a brother's traits"));
+        }
+    });
 }, ::Hooks.QueueBucket.Late);
 mod.queue(">mod_reforged", ">backgroundBonuses", ">mod_rosetta", function () {
     ::include("vibe/lucky");
