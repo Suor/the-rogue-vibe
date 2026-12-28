@@ -51,8 +51,8 @@
 /* As the usual one, but wider: two more buttons a row */
 .character-screen .ui-control.popup-dialog.vibe-favor-popup
 {
-    width: 74.0rem;
-    height: 35.0rem;
+    width: 71.2rem;
+    height: 37.1rem;
     background-image: url("coui://gfx/ui/skin/popup_background_600x300.png");
     background-size: 100% 100%;
     background-repeat: no-repeat;
@@ -62,9 +62,13 @@
     line-height: 3.0rem;
     text-align: center;
 }
+.character-screen .ui-control.popup-dialog.vibe-favor-popup > .header
+{
+    margin-top: 2.1rem;
+}
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .levelup-container
 {
-    padding: 1.6rem 5.4rem 0;
+    padding: 1.6rem 4.0rem 0;
 }
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .levelup-container .column
 {
