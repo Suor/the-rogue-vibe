@@ -71,6 +71,35 @@ test("battles and events give twice the experience", function (t) {
         * ::Const.Difficulty.XPMult[::World.Assets.getDifficulty()] * ::World.Assets.m.XPMult)]);
 });
 
+test("events, contracts and the potion tell the experience really given", function (t) {
+    local tag = @(_n) "[color=#135213]" + _n + "[/color]";
+    foreach (script in ["events/event" "contracts/contract"]) {
+        local obj = ::new("scripts/" + script);
+        obj.m.ActiveScreen = {List = [
+            {id = 1, icon = "", text = "Hans gains " + tag("+200") + " Experience"}
+            {id = 2, icon = "", text = "You gain " + tag(250) + " Crowns and " + tag(100)
+                + " Experience"}
+            {id = 3, icon = "", text = "You gain " + tag(250) + " Crowns"}
+            {id = 4, icon = "", text = "Ганс: " + tag("+50") + " к опыту"}
+        ]};
+        foreach (_ in [1 2])
+            t.eq(obj.getUIList()[0].items.map(@(i) i.text), [
+                "Hans gains " + tag("+400") + " Experience"
+                "You gain " + tag(250) + " Crowns and " + tag(200) + " Experience"
+                "You gain " + tag(250) + " Crowns"
+                "Ганс: " + tag("+100") + " к опыту"
+            ], script);
+    }
+    local bro = hire("farmhand"), potion = ::new("scripts/items/misc/anatomist/"
+        + "grand_diviner_potion_item");
+    local told = potion.getTooltip().filter(@(_, l) "text" in l && l.text.find("levels") != null);
+    t.eq(told.map(@(l) l.text), ["Immediately gain 13 levels worth of XP"]);
+    bro.m.Level = 1;
+    bro.m.XP = 0;
+    potion.onUse(bro);
+    t.eq(bro.getLevel(), 14);
+});
+
 test("a brother of level 15 is paid as one of 11 was", function (t) {
     local bro = hire("farmhand"), back = bro.getBackground();
     // Enough to see the difference in whole crowns

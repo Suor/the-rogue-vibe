@@ -2,6 +2,8 @@ local mod = ::Vibe.mh;
 local _ = "Rosetta" in getroottable() ? ::Rosetta._ : @(s) s;
 
 ::Const.XP.MaxLevelWithPerkpoints = 15;
+// Experience past the end of the table is lost, Hardened's one ends with level 11
+::Reforged.expandLevelXP(33);
 // Level 15 takes 2.5 times the experience of 11, the last one with a perk usually
 local XP_MULT = 2;
 
@@ -129,5 +131,42 @@ mod.hook("scripts/entity/tactical/player", function (q) {
             m.Attributes[i] = rolls.slice(lacks);
             m.Attributes[i].extend(rolls.slice(0, lacks));
         }
+    }
+});
+
+// Events and contracts tell the experience they give, before it's multiplied
+local function multiplyXP(_text) {
+    foreach (word in ["Experience" "опыта" "к опыту"]) {
+        local end = _text.find("[/color] " + word), start = end;
+        while (start != null && start > 0 && _text[start - 1] >= '0' && _text[start - 1] <= '9')
+            start--;
+        if (start != end)
+            return _text.slice(0, start) + _text.slice(start, end).tointeger() * XP_MULT
+                + _text.slice(end);
+    }
+    return _text;
+}
+foreach (script in ["events/event" "contracts/contract"])
+    mod.hook("scripts/" + script, function (q) {
+        q.getUIList = @(__original) function () {
+            local ret = __original();
+            // The items stay with the screen and are asked for again
+            foreach (list in ret) list.items = list.items.map(function (item) {
+                local copy = clone item;
+                copy.text = multiplyXP(item.text);
+                return copy;
+            });
+            return ret;
+        }
+    });
+mod.hook("scripts/items/misc/anatomist/grand_diviner_potion_item", function (q) {
+    q.getTooltip = @(__original) function () {
+        local ret = __original(), xp = ::Const.LevelXP[10] * XP_MULT, levels = 0;
+        while (levels + 1 < ::Const.LevelXP.len() && ::Const.LevelXP[levels + 1] <= xp) levels++;
+        foreach (line in ret) {
+            local at = line.id == 11 ? line.text.find("10 ") : null;
+            if (at != null) line.text = line.text.slice(0, at) + levels + line.text.slice(at + 2);
+        }
+        return ret;
     }
 });

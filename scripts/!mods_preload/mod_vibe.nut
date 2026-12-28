@@ -29,7 +29,7 @@ mod.queue(">mod_reforged", ">mod_hardened", function () {
     def.msu <- ::MSU.Class.Mod(def.ID, def.Version, def.Name);
     ::include("vibe/variety");
 });
-mod.queue(">mod_random_perk", ">mod_rosetta", function () {
+mod.queue(">mod_random_perk", ">mod_hardened", ">mod_rosetta", function () {
     ::include("vibe/level_up");
     ::Hooks.registerLateJS("ui/mods/vibe/level_up.js");
     ::Hooks.registerCSS("ui/mods/vibe/level_up.css");

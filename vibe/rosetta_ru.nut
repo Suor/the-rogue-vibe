@@ -214,5 +214,8 @@ local pairs = [
     // en = "MSU#mod_fixes#<this.File>"
     // en = "Contracts"
     // en = "Events"
+    // en = "Experience"
+    // en = "опыта"
+    // en = "к опыту"
 ]
 ::Rosetta.add(rosetta, pairs);
