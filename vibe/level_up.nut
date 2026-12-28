@@ -2,6 +2,8 @@ local mod = ::Vibe.mh;
 local _ = "Rosetta" in getroottable() ? ::Rosetta._ : @(s) s;
 
 ::Const.XP.MaxLevelWithPerkpoints = 15;
+// Level 15 takes 2.5 times the experience of 11, the last one with a perk usually
+local XP_MULT = 2;
 
 // Cards to choose from, changed by skills
 local CHOICES = 3;
@@ -70,6 +72,10 @@ mod.hook("scripts/ui/screens/character/character_screen", function (q) {
 });
 
 mod.hook("scripts/entity/tactical/player", function (q) {
+    // Unscaled is a fixed amount, from events and potions
+    q.addXP = @(__original) function (_xp, _scale = true) {
+        __original(_scale ? _xp * XP_MULT : _xp, _scale);
+    }
     // Brothers from before the mod have rolls up to level 11 only, the rest go after them
     q.onDeserialize = @(__original) function (_in) {
         __original(_in);
