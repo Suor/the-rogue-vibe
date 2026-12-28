@@ -88,6 +88,20 @@ test("a brother of level 15 is paid as one of 11 was", function (t) {
         .map(@(m) ::Math.max(0, wage * m)));
 });
 
+test("enemies see a company of level 15 as one of 11", function (t) {
+    local party = ::World.State.getPlayer(), roster = ::World.getPlayerRoster().getAll();
+    local empty = 10.0 * ::Math.max(0, ::World.Assets.getBrothersScaleMin() - roster.len());
+    local got = [];
+    foreach (level in [1 8 15 17]) {
+        foreach (bro in roster) bro.m.Level = level;
+        party.updateStrength();
+        got.push(::Math.round((party.getStrength() - empty) / roster.len()));
+    }
+    // Hardened has its own formula, not growing with veteran levels
+    t.eq(got, ::Hooks.hasMod("mod_hardened") ? [10 30 86 86] : [10 20 30 34]);
+    t.eq([roster[0].m.Level, ::Const.XP.MaxLevelWithPerkpoints], [17 15]);
+});
+
 test("perk points and rolls come until level 15", function (t) {
     local bro = hire("farmhand");
     bro.m.Level = 1;

@@ -82,15 +82,17 @@ mod.hook("scripts/ui/screens/character/character_screen", function (q) {
     }
 });
 
-// Levels come faster, so wages grow slower: by 15 as they did by 11, where the game and most mods
-// start to count veteran levels. Hardened does after the last one with a perk.
+// Levels come faster, so 15 costs and scares enemies as 11 did
+local function getOldLevel(_level) {
+    local last = ::Const.XP.MaxLevelWithPerkpoints;
+    return _level > last ? _level - last + 11 : 1 + (_level - 1) * 10.0 / (last - 1);
+}
+// The game and most mods count veteran levels from 11, Hardened from the last one with a perk
 local VETERAN_AFTER = ::Hooks.hasMod("mod_hardened") ? ::Const.XP.MaxLevelWithPerkpoints : 11;
 local function getWageMult(_level) {
-    local last = ::Const.XP.MaxLevelWithPerkpoints;
-    local steps = (::Math.min(_level, last) - 1) * 10.0 / (last - 1);
-    local veteran = ::Math.max(0, _level - last);
-    return ::Math.pow(1.1, steps - (::Math.min(_level, VETERAN_AFTER) - 1))
-        * ::Math.pow(1.03, veteran - ::Math.max(0, _level - VETERAN_AFTER));
+    local old = getOldLevel(_level);
+    return ::Math.pow(1.1, ::Math.minf(old, 11) - ::Math.min(_level, VETERAN_AFTER))
+        * ::Math.pow(1.03, ::Math.maxf(0, old - 11) - ::Math.max(0, _level - VETERAN_AFTER));
 }
 
 mod.hook("scripts/entity/tactical/player", function (q) {
@@ -103,6 +105,16 @@ mod.hook("scripts/entity/tactical/player", function (q) {
         p.DailyWageMult = mult * getWageMult(getLevel());
         local ret = __original();
         p.DailyWageMult = mult;
+        return ret;
+    }
+    q.MV_getStrengthRaw = @(__original) function () {
+        // Formulas differ: Hardened's grows by 20% a level up to the last one with a perk
+        local level = m.Level, last = ::Const.XP.MaxLevelWithPerkpoints;
+        m.Level = getOldLevel(level);
+        ::Const.XP.MaxLevelWithPerkpoints = 11;
+        local ret = __original();
+        m.Level = level;
+        ::Const.XP.MaxLevelWithPerkpoints = last;
         return ret;
     }
     // Brothers from before the mod have rolls up to level 11 only, the rest go after them
