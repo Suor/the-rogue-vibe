@@ -1,5 +1,5 @@
 // mode: campaign seed=bbtest-battle
-// mods: mod_vibe@dev mod_reforged stdlib@dev
+// mods: mod_vibe@dev mod_random_perk@dev mod_reforged stdlib@dev
 // langs: ru
 
 local hasLatin = @(_text) regexp("[A-Za-z]{2,}").search(_text) != null;
@@ -52,4 +52,19 @@ test("ru: luck in the combat log and the loot", function (t) {
         "Повезло! " + name + " добыл больше трофеев"
         "Повезло! Нашёл Саид"
     ]);
+});
+
+test("ru: the level up, its key and the locked setting of Random Perk", function (t) {
+    local texts = ::UIDataHelper.convertEntityToUIData(t.roster()[0], null).vibe.Texts;
+    t.eq([texts.LevelUp, texts.Favor],
+        ["Новый уровень", "Что он любит развивать, а что нет? Это на всю жизнь!"]);
+    local tip = @(_mod, _id) ::TooltipScreen.getTooltipEvents().onQueryMSUTooltipData({
+        modId = "mod_msu", elementId = "ModSettings.Element.Tooltip"
+        elementModId = _mod, settingsElementId = _id
+    })[1].text;
+    t.eq(tip("mod_vibe", "level_up"),
+        "На экране персонажа предлагает карты на выбор при новом уровне.");
+    t.eq(tip("mod_random_perk", "choices"), "Сколько навыков предлагается за раз.\n\n"
+        + "[color=#8f1e1e]Заблокировано[/color]\nThe Rogue Vibe решает по чертам бойца");
+    t.eq(::RandomPerk.Mod.ModSettings.getSetting("choices").isLocked(), true);
 });

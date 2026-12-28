@@ -1,0 +1,87 @@
+// mode: campaign seed=bbtest-battle
+// matrix: reforged, hardened
+// mods: mod_vibe@dev mod_random_perk@dev stdlib@dev
+//       reforged: mod_reforged
+//       hardened: mod_hardened
+
+// A hired one with no traits or injuries of his own
+local hire = function (_background) {
+    local bro = ::Tales.hire(_background + "_background");
+    foreach (s in bro.getSkills().query(::Const.SkillType.Trait
+            | ::Const.SkillType.PermanentInjury))
+        if (!s.isType(::Const.SkillType.Background)) bro.getSkills().remove(s.get());
+    return bro;
+}
+local choicesOf = @(_bro) ::UIDataHelper.convertEntityToUIData(_bro, null).vibe.Choices;
+
+test("traits and backgrounds change how many cards there are, one at least", function (t) {
+    local got = [];
+    foreach (scripts in [
+        [], ["traits/bright_trait"], ["traits/dumb_trait"], ["traits/determined_trait"],
+        ["injury_permanent/brain_damage_injury"], ["perks/perk_student"],
+        ["traits/dumb_trait" "injury_permanent/brain_damage_injury"],
+        ["traits/dumb_trait" "injury_permanent/brain_damage_injury" "traits/determined_trait"]
+    ]) {
+        local bro = hire("farmhand");
+        foreach (script in scripts) bro.getSkills().add(::new("scripts/skills/" + script));
+        got.push(choicesOf(bro));
+    }
+    t.eq(got, [3 4 2 2 2 4 1 1]);
+});
+
+test("a wild background takes one card away, a mad bro gets one less, same or more", function (t) {
+    local got = [];
+    foreach (name in ["barbarian" "wildman" "slave_barbarian" "slave"])
+        got.push(choicesOf(hire(name)));
+    t.eq(got, [2 2 2 3]);
+
+    local bro = hire("farmhand"), counts = {};
+    bro.getSkills().add(::new("scripts/skills/traits/mad_trait"));
+    for (local i = 0; i < 40; i++) {
+        bro.m.LevelUpsSpent = i;
+        local count = choicesOf(bro);
+        t.eq(choicesOf(bro), count, "the same until spent");
+        counts[count] <- true;
+    }
+    local seen = [];
+    foreach (count, _ in counts) seen.push(count);
+    seen.sort();
+    t.eq(seen, [2 3 4]);
+});
+
+test("perk points and rolls come until level 15", function (t) {
+    local bro = hire("farmhand");
+    bro.m.Level = 1;
+    bro.m.LevelUps = 0;
+    bro.setPerkPoints(0);
+    bro.m.Attributes = [];
+    bro.fillAttributeLevelUpValues(::Const.XP.MaxLevelWithPerkpoints - 1);
+    ::Reforged.expandLevelXP(16);
+    bro.m.XP = ::Const.LevelXP[15];
+    bro.updateLevel();
+    t.eq([bro.getLevel(), bro.getPerkPoints(), bro.m.LevelUps, bro.m.Attributes[0].len()],
+        [16, 14, 15, 14]);
+});
+
+test("brothers saved before the mod get the rolls they lack", function (t) {
+    // Level, level ups not spent, rolls they had
+    local cases = [[1 0 10], [5 2 8], [11 0 0], [13 1 1], [17 0 0]];
+    foreach (i, c in cases) {
+        local bro = hire("farmhand");
+        bro.setName("Old " + i);
+        bro.m.Level = c[0];
+        bro.m.LevelUps = c[1];
+        bro.m.Attributes = [];
+        bro.fillAttributeLevelUpValues(c[2]);
+        if (i == 0) t.state.rolls <- clone bro.m.Attributes[4];
+    }
+    t.save("old");
+    yield t.load("old");
+    local got = array(cases.len());
+    foreach (bro in t.roster()) {
+        local name = bro.getNameOnly();
+        if (name.find("Old ") == 0) got[name.slice(4).tointeger()] = bro.m.Attributes[0].len();
+        if (name == "Old 0") t.eq(bro.m.Attributes[4].slice(0, 10), t.state.rolls, "the same");
+    }
+    t.eq(got, [14 12 4 3 0]);
+});

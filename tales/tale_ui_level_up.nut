@@ -1,0 +1,176 @@
+// mode: campaign seed=bbtest-battle fresh=1
+// mods: mod_vibe@dev mod_random_perk@dev mod_reforged stdlib@dev
+//       mod_hackflows_perks@dev
+// needs: ui
+
+local perks = "Screens.WorldCharacterScreen.mRightPanelModule.mPerksModule";
+local Attributes = ["Hitpoints" "Bravery" "Stamina" "Initiative"
+                    "MeleeSkill" "RangedSkill" "MeleeDefense" "RangedDefense"];
+
+local baseOf = function (_bro) {
+    local p = _bro.getBaseProperties();
+    return Attributes.map(@(a) p[a]);
+}
+
+// The first bro with that many level ups and perk points, his screen open
+local open = function (_t, _levelUps, _perkPoints, _favor = null) {
+    local bro = _t.roster()[0];
+    bro.m.LevelUps = _levelUps;
+    bro.setPerkPoints(_perkPoints);
+    bro.m.Attributes = [];
+    bro.fillAttributeLevelUpValues(10);
+    foreach (flag in ["Vibe.Favor" "Vibe.Ups" "RandomPerk.Offer" "RandomPerk.Rejected"])
+        bro.getFlags().remove(flag);
+    if (_favor != null) bro.getFlags().set("Vibe.Favor", _favor);
+    ::World.State.showCharacterScreen();
+    return bro;
+}
+local isOpen = @(t) ::World.State.m.CharacterScreen.isVisible()
+    && !::World.State.m.CharacterScreen.isAnimating();
+local isClosed = @(t) !::World.State.m.CharacterScreen.isVisible()
+    && !::World.State.m.CharacterScreen.isAnimating();
+local press = @(_t, _code) _t.js("$(document).trigger($.Event('keyup', {keyCode: "
+    + _code + "})), true");
+// The game keeps a screen with a popup open, for the next test too
+local cancel = @(_t) _t.js("$('.random-perk-popup').findPopupDialogCancelButton().click(), true");
+
+// The attributes and rolls on each card, by icons
+local upsOf = @(_t) _t.js("(function () {"
+    + "var h = Screens.WorldCharacterScreen.mCharacterPanelModule.mCharacterPanelHeaderModule;"
+    + "var l = h.mLevelUpLeftStatsRows, r = h.mLevelUpRightStatsRows;"
+    + "var icons = [l.Hitpoints, l.Bravery, l.Fatigue, l.Initiative, r.MeleeSkill, r.RangeSkill,"
+    + " r.MeleeDefense, r.RangeDefense].map(function (a) { return a.IconPath });"
+    + "return $('.random-perk-card').get().map(function (card) {"
+    + " return $(card).find('.vibe-up').get().map(function (up) {"
+    + "  return [icons.indexOf($(up).find('img').attr('src')), +$(up).text()] }) }) })()");
+
+test("a level up asks for favors once, then a card gives a perk and 5 attributes", function (t) {
+    local bro = open(t, 2, 2);
+    yield t.until(isOpen, 300, "the screen is open");
+    local rolls = bro.m.Attributes.map(@(a) a[0]);
+    t.js("$('.level-container').click(), true");
+    yield t.untilJs("$('.vibe-favor-popup .vibe-favor-button').length == 16");
+    t.eq(t.js(perks + ".isVisible()"), true, "on the perks tab");
+    local ok = "$('.vibe-favor-popup').parent().findPopupDialogOkButton()";
+    t.eq(t.js(ok + ".isEnabled()"), false, "nothing is picked yet");
+    // By rows: Hitpoints for, Bravery for and no more, Initiative against,
+    // Ranged Skill against, then for
+    foreach (i in [0, 4, 4, 7, 11, 10])
+        t.js("$('.vibe-favor-popup .vibe-favor-button .ui-control').eq(" + i + ").click(), true");
+    t.js(ok + ".click(), true");
+    yield t.untilJs("$('.random-perk-lit').length > 0", 120);
+    t.eq(t.js("$('.vibe-favor-popup').length"), 0, "the question is closed");
+    yield t.untilJs("$('.random-perk-card').length == 3", 1200);
+    t.eq(bro.getFlags().get("Vibe.Favor"), "+00-0+00");
+
+    local ups = upsOf(t);
+    foreach (card in ups) {
+        local seen = {};
+        foreach (up in card) {
+            seen[up[0]] <- true;
+            t.eq(up[1], rolls[up[0]], "the roll of " + Attributes[up[0]]);
+        }
+        t.eq(seen.len(), 5, "different attributes");
+    }
+
+    local was = baseOf(bro), spent = bro.getPerkPointsSpent();
+    foreach (up in ups[1]) was[up[0]] += up[1];
+    t.state.spent <- spent;
+    press(t, 50);
+    yield t.until(@(t) t.roster()[0].getPerkPointsSpent() == t.state.spent + 1, 120, "picked");
+    t.eq(baseOf(bro), was, "attributes are up");
+    t.eq([bro.m.LevelUps, bro.getPerkPoints(), bro.getFlags().get("Vibe.Ups")], [1, 1, ""]);
+
+    yield t.untilJs("$('.popup-dialog').length == 0");
+    press(t, 85);
+    yield t.untilJs("$('.random-perk-lit').length > 0", 120);
+    t.eq(t.js("$('.vibe-favor-popup').length"), 0, "not asked again");
+});
+
+test("U works on the inventory tab, a lone level up gives attributes only", function (t) {
+    local bro = open(t, 1, 0, "+000-000");
+    yield t.until(isOpen, 300, "the screen is open");
+    t.js("Screens.WorldCharacterScreen.mRightPanelModule.mHeaderModule"
+        + ".mSwitchToInventoryButton.click()");
+    press(t, 85);
+    yield t.untilJs("$('.random-perk-card').length == 3");
+    t.eq(t.js(perks + ".isVisible()"), true, "on the perks tab");
+    t.eq(t.js("$('.random-perk-card .icon').length"), 0, "no perks");
+    local ups = upsOf(t), sets = {};
+    foreach (card in ups) {
+        local set = "";
+        foreach (up in card) set += up[0];
+        sets[set] <- true;
+    }
+    t.eq(sets.len(), 3, "different cards");
+
+    local was = baseOf(bro), had = bro.getPerkPointsSpent();
+    foreach (up in ups[0]) was[up[0]] += up[1];
+    t.js("$('.random-perk-card:first').click(), true");
+    yield t.until(@(t) t.roster()[0].m.LevelUps == 0, 120, "the level up is spent");
+    t.eq([baseOf(bro), bro.getPerkPointsSpent()], [was, had]);
+    yield t.frames(30);
+    t.eq(t.js(perks + ".canRollRandomPerk()"), false, "nothing more to choose");
+});
+
+test("a lone perk point gives perks only, the tree gives none", function (t) {
+    local bro = open(t, 0, 1);
+    yield t.until(isOpen, 300, "the screen is open");
+    t.js("Screens.WorldCharacterScreen.mRightPanelModule.mHeaderModule"
+        + ".mSwitchToPerksButton.click()");
+    t.js(perks + ".getRandomPerkCandidates()[0].Perk.Container.click(), true");
+    t.eq(t.js("$('.popup-dialog').length"), 0, "a click on a perk does nothing");
+    press(t, 85);
+    yield t.untilJs("$('.random-perk-card').length == 3", 1200);
+    t.eq(t.js("[$('.random-perk-card .icon').length, $('.vibe-up').length]"), [3, 0]);
+    cancel(t);
+});
+
+test("what the level has changed is shown under the cards", function (t) {
+    local bro = t.roster()[0];
+    bro.addLevelUpChanges("Got lucky", [::new("scripts/skills/traits/lucky_trait")]);
+    open(t, 1, 0, "+000-000");
+    yield t.until(isOpen, 300, "the screen is open");
+    press(t, 85);
+    yield t.untilJs("$('.random-perk-card').length == 3");
+    t.eq(t.js("[$('.vibe-changes .change-title').text(), $('.vibe-changes img').length]"),
+        ["Got lucky", 1]);
+    cancel(t);
+});
+
+test("weights: favored x5, excluded x0.2, a roll over its minimum", function (t) {
+    local bro = open(t, 1, 0, "+-000000");
+    ::World.State.m.CharacterScreen.hide();
+    yield t.until(isClosed, 300, "the screen is closed");
+    local mins = ::Const.AttributesLevelUp.map(@(a) a.Min);
+    foreach (i, over in [2 2 0 1 0 3 1 2]) bro.m.Attributes[i][0] = mins[i] + over;
+    ::World.State.showCharacterScreen();
+    yield t.until(isOpen, 300, "the screen is open");
+    t.js("(function () { var sample = RandomPerk.sample; RandomPerk.sample = function (p, n, w) {"
+        + " window.vibeWeights = w; RandomPerk.sample = sample; return sample(p, n, w) } })()");
+    press(t, 85);
+    yield t.untilJs("$('.random-perk-card').length == 3");
+    t.eq(t.js("vibeWeights.map(function (w) { return Math.round(w * 10) })"),
+        [150, 6, 10, 20, 10, 40, 20, 30]);
+    cancel(t);
+});
+
+test("the cards survive a reload", function (t) {
+    open(t, 1, 1, "+000-000");
+    yield t.until(isOpen, 300, "the screen is open");
+    press(t, 85);
+    yield t.untilJs("$('.random-perk-card').length == 3", 1200);
+    local cards = @(t) t.js("$('.random-perk-card').map(function () {"
+        + " return $(this).text() }).get()");
+    local was = cards(t), ups = upsOf(t);
+    cancel(t);
+    ::World.State.m.CharacterScreen.hide();
+    t.save("dealt");
+    yield t.load("dealt");
+    ::World.State.showCharacterScreen();
+    yield t.until(isOpen, 300, "the screen is open");
+    press(t, 85);
+    yield t.untilJs("$('.random-perk-card').length == 3", 10);
+    t.eq([cards(t), upsOf(t)], [was, ups]);
+    cancel(t);
+});

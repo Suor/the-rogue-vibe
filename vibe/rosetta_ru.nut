@@ -12,6 +12,28 @@ else if (::Hooks.SQClass.ModVersion(::Rosetta.Version) < ::Hooks.SQClass.ModVers
 local pairs = [
     // FILE: scripts/!mods_preload/mod_vibe.nut
     // en = "The Rogue Vibe"
+    // en = "u"
+    {
+        en = "Level up"
+        ru = "Новый уровень"
+    }
+    {
+        en = "On the character screen, offers cards to choose a level up from."
+        ru = "На экране персонажа предлагает карты на выбор при новом уровне."
+    }
+    {
+        en = "The Rogue Vibe sets it by a brother's traits"
+        ru = "The Rogue Vibe решает по чертам бойца"
+    }
+    // FILE: vibe/level_up.nut
+    {
+        en = "Level Up"
+        ru = "Новый уровень"
+    }
+    {
+        en = "Favor some attributes, exclude others. This is for life!"
+        ru = "Что он любит развивать, а что нет? Это на всю жизнь!"
+    }
     // FILE: vibe/lucky.nut
     {
         en = "Better chances here and there"

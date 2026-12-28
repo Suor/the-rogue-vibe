@@ -4,7 +4,7 @@ local def = ::Vibe <- {
     Version = "0.1.0"
 }
 local mod = def.mh <- ::Hooks.register(def.ID, def.Version, def.Name);
-mod.require("stdlib >= 2.7", "mod_reforged >= 0.9.0");
+mod.require("stdlib >= 2.7", "mod_reforged >= 0.9.0", "mod_random_perk >= 0.6.0");
 // It undoes Reforged's shields too, Shield Expert would halve the damage twice
 mod.conflictWith("mod_fix_reforged");
 
@@ -29,6 +29,20 @@ mod.queue(">mod_reforged", ">mod_hardened", function () {
     def.msu <- ::MSU.Class.Mod(def.ID, def.Version, def.Name);
     ::include("vibe/variety");
 });
+mod.queue(">mod_random_perk", ">mod_rosetta", function () {
+    ::include("vibe/level_up");
+    ::Hooks.registerLateJS("ui/mods/vibe/level_up.js");
+    ::Hooks.registerCSS("ui/mods/vibe/level_up.css");
+});
+mod.queue(">mod_random_perk", ">mod_rosetta", function () {
+    def.msu.Keybinds.addJSKeybind("level_up", "u", "Level up",
+        "On the character screen, offers cards to choose a level up from.");
+    // Rosetta doesn't know a description with a lock reason added
+    local _ = "Rosetta" in getroottable() ? ::Rosetta._ : @(s) s;
+    local choices = ::RandomPerk.Mod.ModSettings.getSetting("choices");
+    choices.setDescription(_(choices.Description));
+    choices.lock(_("The Rogue Vibe sets it by a brother's traits"));
+}, ::Hooks.QueueBucket.Late);
 mod.queue(">mod_reforged", ">backgroundBonuses", ">mod_rosetta", function () {
     ::include("vibe/lucky");
     ::Hooks.registerLateJS("ui/mods/vibe/loot_panel.js");

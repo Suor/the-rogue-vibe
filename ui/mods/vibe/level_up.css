@@ -1,0 +1,84 @@
+/* As high as its cards, those with no perk are short */
+.character-screen .ui-control.popup-dialog.random-perk-popup,
+.character-screen .ui-control.popup-dialog.random-perk-popup .random-perk-cards
+{
+    min-height: 0;
+}
+.character-screen .ui-control.popup-dialog .vibe-changes
+{
+    padding-bottom: 1.0rem;
+    text-align: center;
+}
+
+.character-screen .ui-control.popup-dialog .vibe-ups
+{
+    padding: 0.8rem 0 1.0rem;
+    white-space: nowrap;
+}
+.character-screen .ui-control.popup-dialog .vibe-up
+{
+    display: inline-block;
+    width: 20%;
+    line-height: 2.4rem;
+}
+.character-screen .ui-control.popup-dialog .vibe-up img
+{
+    display: block;
+    width: 2.6rem;
+    height: 2.6rem;
+    margin: 0 auto;
+}
+
+/* Attributes alone go in a column */
+.character-screen .ui-control.popup-dialog .random-perk-card.vibe-no-perk
+{
+    min-height: 0;
+}
+.character-screen .ui-control.popup-dialog .vibe-no-perk .vibe-up
+{
+    display: block;
+    width: 100%;
+    line-height: 3.4rem;
+}
+.character-screen .ui-control.popup-dialog .vibe-no-perk .vibe-up img
+{
+    display: inline-block;
+    margin: 0 0.8rem 0 0;
+    vertical-align: middle;
+}
+
+.character-screen .ui-control.popup-dialog .vibe-favor-text
+{
+    line-height: 3.0rem;
+    text-align: center;
+}
+/* The bars give place to one more button */
+.character-screen .ui-control.popup-dialog.vibe-favor-popup
+    .levelup-container .row > .l-progressbar-container
+{
+    width: 8.3rem;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup
+    .levelup-container .row > .l-increase-button-container
+{
+    left: 13.2rem;
+    width: 8.6rem;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-favor-button
+{
+    float: left;
+    width: 4.2rem;
+    height: 2.8rem;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-favor-button + .vibe-favor-button
+{
+    margin-left: 0.2rem;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-favored
+{
+    box-shadow: 0 0 0 0.2rem #f0b121;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-excluded
+{
+    box-shadow: 0 0 0 0.2rem #d8342a;
+}
