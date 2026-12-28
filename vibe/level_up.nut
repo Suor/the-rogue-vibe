@@ -14,6 +14,16 @@ local CHANGES = {
     ["background.barbarian"] = -1,
     ["background.wildman"] = -1,
     ["background.hackflows_berserker"] = -1,
+    ["background.historian"] = 1,
+    ["background.apprentice"] = 1,
+    ["trait.cocky"] = -1,
+    ["trait.old"] = -1,
+};
+// From and to, another one each level
+local RANDOM_CHANGES = {
+    ["trait.mad"] = [-1, 1],
+    ["trait.irrational"] = [-1, 1],
+    ["injury.traumatized"] = [-1, 0],
 };
 
 local function getChoices(_bro) {
@@ -23,8 +33,8 @@ local function getChoices(_bro) {
     local background = _bro.getBackground();
     if (background != null && background.ClassName == "slave_barbarian_background") ret--;
     // Seeded, so that reopening the screen doesn't reroll
-    if (skills.hasSkill("trait.mad"))
-        ret += ::Reforged.Math.randWithSeed(-1, 1, _bro.getUID(), "vibe.mad",
+    foreach (id, range in RANDOM_CHANGES) if (skills.hasSkill(id))
+        ret += ::Reforged.Math.randWithSeed(range[0], range[1], _bro.getUID(), id,
                                             _bro.m.LevelUpsSpent, _bro.getPerkPointsSpent());
     return ::Math.max(1, ret);
 }

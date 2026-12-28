@@ -19,6 +19,7 @@ test("traits and backgrounds change how many cards there are, one at least", fun
     foreach (scripts in [
         [], ["traits/bright_trait"], ["traits/dumb_trait"], ["traits/determined_trait"],
         ["injury_permanent/brain_damage_injury"], ["perks/perk_student"],
+        ["traits/cocky_trait"], ["traits/old_trait"],
         ["traits/dumb_trait" "injury_permanent/brain_damage_injury"],
         ["traits/dumb_trait" "injury_permanent/brain_damage_injury" "traits/determined_trait"]
     ]) {
@@ -26,17 +27,23 @@ test("traits and backgrounds change how many cards there are, one at least", fun
         foreach (script in scripts) bro.getSkills().add(::new("scripts/skills/" + script));
         got.push(choicesOf(bro));
     }
-    t.eq(got, [3 4 2 2 2 4 1 1]);
+    t.eq(got, [3 4 2 2 2 4 2 2 1 1]);
 });
 
-test("a wild background takes one card away, a mad bro gets one less, same or more", function (t) {
+test("wild backgrounds take one card away, learned ones add one", function (t) {
     local got = [];
-    foreach (name in ["barbarian" "wildman" "slave_barbarian" "slave"])
+    foreach (name in ["barbarian" "wildman" "slave_barbarian" "slave"
+                      "historian" "historian_southern" "apprentice"])
         got.push(choicesOf(hire(name)));
-    t.eq(got, [2 2 2 3]);
+    t.eq(got, [2 2 2 3 4 4 4]);
+});
 
+foreach (pair in [["traits/mad_trait", [2 3 4]], ["traits/irrational_trait", [2 3 4]],
+                  ["injury_permanent/traumatized_injury", [2 3]]]) {
+local script = pair[0], expected = pair[1];
+test(script + " changes the number of cards at random each level", function (t) {
     local bro = hire("farmhand"), counts = {};
-    bro.getSkills().add(::new("scripts/skills/traits/mad_trait"));
+    bro.getSkills().add(::new("scripts/skills/" + script));
     for (local i = 0; i < 40; i++) {
         bro.m.LevelUpsSpent = i;
         local count = choicesOf(bro);
@@ -46,8 +53,9 @@ test("a wild background takes one card away, a mad bro gets one less, same or mo
     local seen = [];
     foreach (count, _ in counts) seen.push(count);
     seen.sort();
-    t.eq(seen, [2 3 4]);
+    t.eq(seen, expected);
 });
+}
 
 test("perk points and rolls come until level 15", function (t) {
     local bro = hire("farmhand");
