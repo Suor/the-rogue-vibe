@@ -2,6 +2,7 @@
 // mods: mod_vibe@dev mod_random_perk@dev mod_reforged stdlib@dev
 //       mod_hackflows_perks@dev mod_bro_studio@dev
 // needs: ui
+// allow-padding: .random-perk-popup its title and Cancel are centered between frame and cards
 
 local perks = "Screens.WorldCharacterScreen.mRightPanelModule.mPerksModule";
 local Attributes = ["Hitpoints" "Bravery" "Stamina" "Initiative"
