@@ -1,6 +1,6 @@
 // Level up is a choice of cards, each a perk and attributes to raise, made on top of Random Perk
 (function () {
-    var FAVORED = 5, EXCLUDED = 0.2, VETERAN_LEVEL = 15;
+    var FAVORED = 5, NEGLECTED = 0.2, VETERAN_LEVEL = 15;
 
     var Perks = CharacterScreenPerksModule.prototype;
     var Header = CharacterScreenLeftPanelHeaderModule.prototype;
@@ -39,12 +39,73 @@
         var veteran = _rolls.some(function (roll, i) { return roll < _vibe.Mins[i]; });
         var weights = _rolls.map(function (roll, i) {
             return (veteran ? roll : roll - _vibe.Mins[i] + 1)
-                * ({'+': FAVORED, '-': EXCLUDED}[_vibe.Favor.charAt(i)] || 1);
+                * ({'+': FAVORED, '-': NEGLECTED}[_vibe.Favor.charAt(i)] || 1);
         });
         var pool = _rolls.map(function (_, i) { return {Perk: {ID: i}}; });
         return RandomPerk.sample(pool, upsCount(), weights).map(function (a) { return a.Perk.ID; })
             .sort().join(',');
     }
+
+    // Perks growing with an attribute or raising it, by an index in Const.Attributes
+    var PERKS = [
+        ['perk.colossus', 'perk.nimble', 'perk.rf_poise', 'perk.rf_fruits_of_labor',
+         'perk.hackflows.flesh_on_the_bones'],
+        ['perk.fortified_mind', 'perk.fearsome', 'perk.rally_the_troops', 'perk.rf_battle_fervor',
+         'perk.rf_bulwark', 'perk.rf_decisive', 'perk.rf_family_pride'],
+        ['perk.battle_forged', 'perk.brawny', 'perk.rf_bulwark', 'perk.hackflows.full_force',
+         'perk.battle_flow', 'perk.hackflows.battle_flow',
+         'perk.rf_fresh_and_furious', 'perk.rf_fruits_of_labor', 'perk.rf_wears_it_well'],
+        ['perk.nimble', 'perk.dodge', 'perk.relentless', 'perk.overwhelm',
+         'perk.rf_poise', 'perk.rf_skirmisher',
+         'perk.rf_calculated_strikes', 'perk.rf_tempo', 'perk.rf_swordmaster_blade_dancer',
+         'perk.rf_decisive', 'perk.rf_the_rush_of_battle', 'perk.rf_unstoppable'],
+        // And all the melee ones, then the ranged ones
+        ['pg.rf_swordmaster', 'perk.rf_fencer', 'perk.rf_professional'],
+        [],
+        ['perk.shield_expert', 'perk.underdog', 'perk.taunt', 'perk.reach_advantage',
+         'perk.rf_exploit_opening', 'perk.rf_rebuke'],
+        ['perk.anticipation', 'perk.rf_entrenched'],
+    ];
+    var MELEE = 4, RANGED = 5;
+
+    // 1 for a perk of a favored attribute, -1 of a neglected one, 0 of both or none
+    function inclination(_perk, _favor) {
+        var ids = [_perk.ID].concat(_perk.PerkGroupIDs || []);
+        var signs = PERKS.map(function (perks, i) {
+            var its = ids.some(function (id) { return perks.indexOf(id) >= 0; })
+                || i == MELEE && RandomPerk.isIn(_perk, 'melee')
+                || i == RANGED && RandomPerk.isIn(_perk, 'ranged');
+            return its ? _favor.charAt(i) : '';
+        }).join('');
+        return (signs.indexOf('+') >= 0) - (signs.indexOf('-') >= 0);
+    }
+
+    // What he's inclined to says more than his skills
+    function styleOf(_favor, _style) {
+        var order = '-0+', melee = _favor.charAt(MELEE), ranged = _favor.charAt(RANGED);
+        if (melee == ranged) return melee == '+' ? '' : _style;
+        return order.indexOf(melee) > order.indexOf(ranged) ? 'melee' : 'ranged';
+    }
+
+    // Set for a perk being weighted
+    var inclined = 0;
+    var weightOf = Perks.getRandomPerkWeight;
+    Perks.getRandomPerkWeight = function (_perk) {
+        var brother = this.mDataSource.getSelectedBrother(), favor = brother.vibe.Favor;
+        if (!favor || !MSU.getSettingValue(RandomPerk.ID, 'special'))
+            return weightOf.call(this, _perk);
+        var state = RandomPerk.state(brother);
+        state.Style = styleOf(favor, state.Style);
+        var sign = inclined = inclination(_perk, favor);
+        var weight = weightOf.call(this, _perk);
+        inclined = 0;
+        return sign < 0 ? weight / 2 : weight;
+    };
+    // Goes under the same limit as the bonuses for the perks taken
+    var favorOf = RandomPerk.favorOf;
+    RandomPerk.favorOf = function (_perk, _taken) {
+        return favorOf(_perk, _taken) + (inclined > 0 ? 1 : 0);
+    };
 
     RandomPerk.choices = function (_brother) { return _brother.vibe.Choices; };
 
@@ -143,7 +204,7 @@
         takeCard.call(this, _card);
     };
 
-    // The usual level up dialog with a choice in place of the rolls: excluded, neutral, favored
+    // The usual level up dialog with a choice in place of the rolls: neglected, neutral, favored
     var SIGNS = [{Sign: '-', Icon: 'ui/icons/cancel.png'}, {Sign: '0', Text: '~'},
                  {Sign: '+', Icon: 'ui/buttons/time_fast.png'}];
     Perks.showVibeFavor = function () {

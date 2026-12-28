@@ -203,7 +203,7 @@ foreach (c in [
      Rolls = [2 2 1 2 1 1 2 1], Weights = [100 4 10 20 10 10 20 10]}
 ]) {
 local rolls = c.Rolls, weights = c.Weights;
-test("weights: favored x5, excluded x0.2, " + c.Name, function (t) {
+test("weights: favored x5, neglected x0.2, " + c.Name, function (t) {
     local bro = open(t, 1, 0, "+-000000");
     ::World.State.m.CharacterScreen.hide();
     yield t.until(isClosed, 300, "the screen is closed");
@@ -218,6 +218,48 @@ test("weights: favored x5, excluded x0.2, " + c.Name, function (t) {
     cancel(t);
 });
 }
+
+test("perks of favored attributes come more often, of neglected ones rarer", function (t) {
+    // Skilled in melee, so ranged perks are rarer already
+    local bro = open(t, 1, 1, "00000000"), p = bro.getBaseProperties();
+    yield t.until(isOpen, 300, "the screen is open");
+    t.eq(p.MeleeSkill - p.RangedSkill >= 10, true);
+    // Times its weight without inclinations
+    local times = @(_favor, _id, _group) t.js("(function (p) {"
+        + "var b = p.mDataSource.getSelectedBrother(), style = b.random_perk.Style;"
+        + "var perk = {ID: 'perk." + _id + "', PerkGroupIDs: ['pg." + _group + "']};"
+        + "var res = ['" + _favor + "', '00000000'].map(function (favor) {"
+        + " b.vibe.Favor = favor; b.random_perk.Style = style; return p.getRandomPerkWeight(perk)});"
+        + "b.random_perk.Style = style; return res[0] / res[1] })(" + perks + ")");
+    foreach (c in [
+        // HP, Resolve, Fatigue, Initiative, Melee and Ranged Skill, Melee and Ranged Defense
+        ["+0000000", "colossus", "rf_tough", 2],
+        ["-0000000", "colossus", "rf_tough", 0.5],
+        ["-0000000", "killing_frenzy", "rf_tough", 1],
+        ["+0+00000", "rf_fruits_of_labor", "rf_laborer", 2],
+        ["+0-00000", "rf_fruits_of_labor", "rf_laborer", 1],
+        ["000+0000", "overwhelm", "rf_ranged", 2],
+        // Light armor wants initiative, the heavy one wants fatigue and does without HP
+        ["000+0000", "nimble", "rf_light_armor", 2],
+        ["-0+00000", "nimble", "rf_light_armor", 0.5],
+        ["-0+00000", "battle_forged", "rf_heavy_armor", 2],
+        // Good for anyone, no need to come more often
+        ["000000++", "rf_survival_instinct", "rf_vigorous", 1],
+        ["0000+-00", "rf_deep_impact", "rf_hammer", 2],
+        ["0000+-00", "rf_swordmaster_reaper", "rf_swordmaster", 2],
+        ["0000+-00", "rf_iron_sights", "rf_crossbow", 0.5],
+        // Not only it's favored, the other side isn't his anymore
+        ["0000-+00", "rf_iron_sights", "rf_crossbow", 4],
+        ["0000-+00", "rf_deep_impact", "rf_hammer", 0.25],
+        ["0000++00", "rf_iron_sights", "rf_crossbow", 4],
+    ]) t.eq(times(c[0], c[1], c[2]), c[3], c[0] + " " + c[1]);
+    t.eq(t.js("(function (p) { var b = p.mDataSource.getSelectedBrother();"
+        + "return ['', '+0000000', ''].map(function (favor) { b.vibe.Favor = favor;"
+        + " return p.getRandomPerkWeight({ID: 'perk.colossus', PerkGroupIDs: []}) })"
+        + ".map(function (w, i, all) { return w / all[0] }) })(" + perks + ")"),
+        [1, 2, 1], "nothing is left for a bro with no inclinations yet");
+    ::World.State.m.CharacterScreen.hide();
+});
 
 test("inclinations chosen are there after a cancel and a reload", function (t) {
     open(t, 1, 0);
