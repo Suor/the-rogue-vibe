@@ -102,7 +102,7 @@ local function rollFind() {
     return item;
 }
 
-local finds = []; // Lines for the results screen
+local finds = {}; // Item's instance ID -> who found it, for the loot screen
 mod.hook("scripts/states/tactical_state", function (q) {
     q.gatherLoot = @(__original) function () {
         finds.clear();
@@ -115,19 +115,32 @@ mod.hook("scripts/states/tactical_state", function (q) {
             foreach (bro in m.CombatResultRoster) {
                 // The fallen and the retreated are off the map
                 if (!bro.isPlacedOnMap() || !isLucky(bro) || !roll(FIND)) continue;
-                local item = rollFind(), name = item.getName();
-                if (item.isAmountShown()) name += " (" + item.getAmountString() + ")";
+                local item = rollFind();
                 m.CombatResultLoot.add(item);
-                finds.push(_("Lucky! " + bro.getNameOnly() + " found: " + name));
+                finds[item.getInstanceID()] <- bro.getNameOnly();
             }
         }
         __original();
     }
 });
-mod.hook("scripts/ui/screens/tactical/tactical_combat_result_screen", function (q) {
-    q.onQueryCombatInformation = @(__original) function () {
-        local ret = __original();
-        if (ret != null) foreach (line in finds) ret.subTitle += ". " + line;
+mod.hook("scripts/ui/global/data_helper", function (q) {
+    q.convertItemToUIData = @(__original) function (_item, _forceSmallIcon, _owner = null) {
+        local ret = __original(_item, _forceSmallIcon, _owner);
+        if (ret != null && ret.id in finds) ret.vibeLucky <- true;
+        return ret;
+    }
+});
+mod.hook("scripts/ui/screens/tooltip/tooltip_events", function (q) {
+    q.tactical_queryUIItemTooltipData = @(__original) function (_entityId, _itemId, _itemOwner) {
+        local ret = __original(_entityId, _itemId, _itemOwner);
+        // The finds are kept into the next battle
+        if (ret != null && _itemId in finds && _itemOwner.find("combat-result") != null)
+            ret.push({
+                id = 100
+                type = "text"
+                icon = "ui/traits/trait_icon_54.png"
+                text = _("Lucky! " + finds[_itemId] + " found this")
+            });
         return ret;
     }
 });

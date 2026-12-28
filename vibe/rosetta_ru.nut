@@ -31,10 +31,10 @@ local pairs = [
         ru = "Повезло! <name> добыл больше трофеев"
     }
     {
-        // finds.push(_("Lucky! " + bro.getNameOnly() + " found: " + name));
+        // text = _("Lucky! " + finds[_itemId] + " found this")
         mode = "pattern"
-        en = "Lucky! <name:str> found: <item:str>"
-        ru = "Повезло! <name> нашёл: <item>"
+        en = "Lucky! <name:str> found this"
+        ru = "Повезло! Нашёл <name>"
     }
     // FILE: vibe/perk_texts.nut
     {

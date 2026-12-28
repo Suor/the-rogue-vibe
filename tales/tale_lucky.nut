@@ -126,7 +126,14 @@ test("a lucky killer gets extra loot from beasts and says so", function (t) {
     t.eq([t.state.got, t.state.after], [[[2, [line]], [1, []], [1, []]], 0]);
 });
 
-// What the company finds after a battle ending this way: [the loot, the results' subtitle]
+local function luckyHover(_uiItem) {
+    return ::TooltipEvents.tactical_queryUIItemTooltipData(null, _uiItem.id,
+            "tactical-combat-result-screen.found-loot")
+        .filter(@(_, e) "text" in e && e.text.find("Lucky!") == 0).map(@(e) e.text);
+}
+
+// What the company finds after a battle ending this way: [the loot, the results' subtitle,
+// what the loot screen marks as found by the lucky and says of it on hover]
 local function finds(_bros, _percents, _result = "EnemyDestroyed", _props = {}) {
     local state = ::Tactical.State, entities = ::Tactical.Entities;
     local usual = entities.m.CombatResult, props = state.m.StrategicProperties;
@@ -139,6 +146,8 @@ local function finds(_bros, _percents, _result = "EnemyDestroyed", _props = {}) 
     local ret = [
         state.m.CombatResultLoot.getItems().filter(@(_, e) e != null)
         state.m.TacticalCombatResultScreen.onQueryCombatInformation().subTitle
+        ::UIDataHelper.convertCombatResultLootToUIData()
+            .filter(@(_, e) e != null && "vibeLucky" in e).map(luckyHover)
     ];
     state.m.CombatResultLoot.clear();
     state.m.StrategicProperties = props;
@@ -165,11 +174,12 @@ test("a lucky one finds something after a won battle", function (t) {
         got.noLoot <- count(finds([lucky], [1], "EnemyDestroyed", {IsLootingProhibited = true}));
         got.lost <- count(finds([lucky], [1], "PlayerRetreated"));
 
-        local found = finds([lucky, plain], [25, 1]), item = found[0][0];
-        local label = item.getName();
-        if (item.isAmountShown()) label += " (" + item.getAmountString() + ")";
+        local found = finds([lucky, plain], [25, 1]);
         got.found <- found[0].len();
-        got.subTitle <- found[1] == usual[1] + ". Lucky! " + name + " found: " + label;
+        got.subTitle <- found[1] == usual[1];
+        got.marked <- found[2];
+        got.expected <- [["Lucky! " + name + " found this"]];
+        got.unmarked <- usual[2];
 
         // Every tier, over many finds: the least and the most value
         foreach (tier, roll in {junk = 75, decent = 95, treasure = 96}) {
@@ -184,9 +194,11 @@ test("a lucky one finds something after a won battle", function (t) {
     t.eq([got.decent[0], got.decent[1] >= 200, got.decent[2] <= 400], [200, true, true]);
     t.eq([got.treasure[0], got.treasure[1] >= 750], [200, true]);
     foreach (tier in ["junk" "decent" "treasure"]) delete got[tier];
+    t.eq(got.marked, delete got.expected);
+    delete got.marked;
     t.eq(got, {
         plain = 0, unlucky = 0, arena = 0, noLoot = 0, lost = 0
-        found = 1, subTitle = true
+        found = 1, subTitle = true, unmarked = []
     });
 });
 

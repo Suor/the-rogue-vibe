@@ -31,6 +31,8 @@ mod.queue(">mod_reforged", ">mod_hardened", function () {
 });
 mod.queue(">mod_reforged", ">backgroundBonuses", ">mod_rosetta", function () {
     ::include("vibe/lucky");
+    ::Hooks.registerLateJS("ui/mods/vibe/loot_panel.js");
+    ::Hooks.registerCSS("ui/mods/vibe/loot_panel.css");
 }, ::Hooks.QueueBucket.Late);
 mod.queue(">mod_reforged", function () {
     ::Vibe.hideReachPerks();

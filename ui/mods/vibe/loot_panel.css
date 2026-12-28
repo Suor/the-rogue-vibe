@@ -1,0 +1,14 @@
+/* An image over the item: its icon hides the slot's background, and the original's browser draws
+   an inset shadow badly */
+.tactical-combat-result-screen .loot-panel .ui-control.item.vibe-lucky::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+    background-image: url("coui://gfx/ui/mods/vibe/inventory_slot_lucky.png");
+    background-size: 100% 100%;
+}
