@@ -126,6 +126,35 @@ test("a lone perk point gives perks only, the tree gives none", function (t) {
     cancel(t);
 });
 
+test("with fewer perks left than cards they repeat, with other attributes", function (t) {
+    local bro = open(t, 1, 1, "+000-000");
+    yield t.until(isOpen, 300, "the screen is open");
+    t.js("(function (p) { p.getRandomPerkCandidates = function () {"
+        + " return CharacterScreenPerksModule.prototype.getRandomPerkCandidates.call(this)"
+        + ".slice(0, 1) } })(" + perks + ")");
+    local names = @(t) t.js("$('.random-perk-card .name').get().map(function (n) {"
+        + " return $(n).text() })");
+    press(t, 85);
+    yield t.untilJs("$('.random-perk-card').length > 0", 1200);
+    local shown = names(t), ups = upsOf(t), sets = {};
+    t.eq(shown, [shown[0], shown[0], shown[0]]);
+    foreach (card in ups) sets[::std.Debug.pp(card)] <- true;
+    t.eq(sets.len(), 3, "different attributes");
+    cancel(t);
+    yield t.untilJs("$('.popup-dialog').length == 0");
+    press(t, 85);
+    yield t.untilJs("$('.random-perk-card').length > 0", 10);
+    t.eq([names(t), upsOf(t)], [shown, ups], "the same when reopened");
+
+    local was = baseOf(bro), spent = bro.getPerkPointsSpent();
+    foreach (up in ups[2]) was[up[0]] += up[1];
+    t.state.spent <- spent;
+    press(t, 51);
+    yield t.until(@(t) t.roster()[0].getPerkPointsSpent() == t.state.spent + 1, 120, "picked");
+    t.eq([baseOf(bro), bro.m.LevelUps, bro.getPerkPoints()], [was, 0, 0]);
+    t.js("delete " + perks + ".getRandomPerkCandidates");
+});
+
 test("as many attributes as the game gives a level, Bro Studio changes it", function (t) {
     local setting = ::MSU.System.ModSettings.getPanel("mod_bro_studio").getSetting("attrsUps");
     local counts = @(t) upsOf(t).map(@(card) card.len());

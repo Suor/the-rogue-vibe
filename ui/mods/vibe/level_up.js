@@ -74,15 +74,21 @@
     Perks.showRandomPerkCards = function (_cards, _instant) {
         var brother = this.mDataSource.getSelectedBrother(), vibe = brother.vibe;
         var rolls = rollsOf(this), header = headerOf(this);
+        // Fewer perks left than cards
+        for (var j = 0; _cards.length < vibe.Choices && _cards[0].Perk; j++)
+            _cards.push($.extend({}, _cards[j]));
         if (rolls) {
             var ups = vibe.Ups.split(';');
             if (!vibe.Ups || ups.length != _cards.length
                     || ups[0].split(',').length != upsCount()) {
                 ups = [];
-                while (ups.length < _cards.length) {
-                    var dealt = deal(rolls, vibe);
-                    // With no perks the same cards would be no choice
-                    if (_cards[0].Perk || ups.indexOf(dealt) < 0) ups.push(dealt);
+                for (var tries = 0; ups.length < _cards.length; tries++) {
+                    var dealt = deal(rolls, vibe), perk = _cards[ups.length].Perk;
+                    // The same cards would be no choice
+                    var same = ups.some(function (u, i) {
+                        return u == dealt && _cards[i].Perk === perk;
+                    });
+                    if (!same || tries > 1000) ups.push(dealt);
                 }
                 vibe.Ups = ups.join(';');
                 save(this);

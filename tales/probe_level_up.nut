@@ -10,7 +10,7 @@ local press = @(_t, _code) _t.js("$(document).trigger($.Event('keyup', {keyCode:
     + _code + "})), true");
 
 foreach (name in ["cards3", "ups3", "ups6", "cards6", "perks", "cards1", "veteran", "changes",
-                "five", "eight", "ups8"]) {
+                "five", "eight", "ups8", "cards8", "repeat"]) {
     local state = name;
     test(state, function (t) {
         local lang = "Rosetta" in getroottable() ? "ru" : "en";
@@ -20,6 +20,13 @@ foreach (name in ["cards3", "ups3", "ups6", "cards6", "perks", "cards1", "vetera
             foreach (s in ["traits/bright_trait" "perks/perk_student" "traits/mad_trait"])
                 skills.add(::new("scripts/skills/" + s));
             while (::UIDataHelper.convertEntityToUIData(bro, null).vibe.Choices < 6)
+                bro.m.LevelUpsSpent++;
+        }
+        if (state == "cards8") {
+            foreach (s in ["traits/bright_trait" "perks/perk_student" "traits/mad_trait"
+                           "traits/irrational_trait" "backgrounds/apprentice_background"])
+                skills.add(::new("scripts/skills/" + s));
+            while (::UIDataHelper.convertEntityToUIData(bro, null).vibe.Choices < 8)
                 bro.m.LevelUpsSpent++;
         }
         if (state == "cards1")
@@ -40,6 +47,10 @@ foreach (name in ["cards3", "ups3", "ups6", "cards6", "perks", "cards1", "vetera
         yield t.until(isOpen, 300, "the screen is open");
         t.js("Constants.Game.MAX_STATS_INCREASE_COUNT = "
             + (state == "five" ? 5 : state == "eight" || state == "ups8" ? 8 : 3));
+        if (state == "repeat")
+            t.js("(function (p) { p.getRandomPerkCandidates = function () {"
+                + " return CharacterScreenPerksModule.prototype.getRandomPerkCandidates.call(this)"
+                + ".slice(0, 2) } })(Screens.WorldCharacterScreen.mRightPanelModule.mPerksModule)");
         if (asks) {
             t.js("$('.level-container').click(), true");
             yield t.untilJs("$('.vibe-favor-popup').length > 0");
