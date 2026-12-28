@@ -82,9 +82,28 @@ mod.hook("scripts/ui/screens/character/character_screen", function (q) {
     }
 });
 
+// Levels come faster, so wages grow slower: by 15 as they did by 11, where the game and most mods
+// start to count veteran levels. Hardened does after the last one with a perk.
+local VETERAN_AFTER = ::Hooks.hasMod("mod_hardened") ? ::Const.XP.MaxLevelWithPerkpoints : 11;
+local function getWageMult(_level) {
+    local last = ::Const.XP.MaxLevelWithPerkpoints;
+    local steps = (::Math.min(_level, last) - 1) * 10.0 / (last - 1);
+    local veteran = ::Math.max(0, _level - last);
+    return ::Math.pow(1.1, steps - (::Math.min(_level, VETERAN_AFTER) - 1))
+        * ::Math.pow(1.03, veteran - ::Math.max(0, _level - VETERAN_AFTER));
+}
+
 mod.hook("scripts/entity/tactical/player", function (q) {
     q.addXP = @(__original) function (_xp, _scale = true) {
         __original(_xp * XP_MULT, _scale);
+    }
+    q.getDailyCost = @(__original) function () {
+        // It rounds the result, so not after
+        local p = m.CurrentProperties, mult = p.DailyWageMult;
+        p.DailyWageMult = mult * getWageMult(getLevel());
+        local ret = __original();
+        p.DailyWageMult = mult;
+        return ret;
     }
     // Brothers from before the mod have rolls up to level 11 only, the rest go after them
     q.onDeserialize = @(__original) function (_in) {

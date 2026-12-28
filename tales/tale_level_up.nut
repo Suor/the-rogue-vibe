@@ -71,6 +71,23 @@ test("battles and events give twice the experience", function (t) {
         * ::Const.Difficulty.XPMult[::World.Assets.getDifficulty()] * ::World.Assets.m.XPMult)]);
 });
 
+test("a brother of level 15 is paid as one of 11 was", function (t) {
+    local bro = hire("farmhand"), back = bro.getBackground();
+    // Enough to see the difference in whole crowns
+    back.m.DailyCost *= 100;
+    local wage = ::Math.round(back.m.DailyCost * back.m.DailyCostMult)
+        * bro.getCurrentProperties().DailyWageMult * ::World.Assets.m.DailyWageMult;
+    local got = [], veteran = ::Hooks.hasMod("mod_hardened") ? 1.015 : 1.03;
+    foreach (level in [1 8 15 17]) {
+        bro.m.Level = level;
+        bro.getSkills().update();
+        got.push(bro.getDailyCost());
+    }
+    // Half of the way, the end of it, 2 veteran levels more
+    t.eq(got, [1.0 ::Math.pow(1.1, 5) ::Math.pow(1.1, 10) ::Math.pow(1.1, 10) * veteran * veteran]
+        .map(@(m) ::Math.max(0, wage * m)));
+});
+
 test("perk points and rolls come until level 15", function (t) {
     local bro = hire("farmhand");
     bro.m.Level = 1;
