@@ -35,7 +35,7 @@ local pairs = [
         ru = "Выбери склонности"
     }
     {
-        en = "Favor some attributes, exclude others. This is for life!"
+        en = "Favor some attributes, neglect others. This is for life!"
         ru = "Что он любит развивать, а что нет? Это на всю жизнь!"
     }
     // FILE: vibe/lucky.nut

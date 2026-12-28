@@ -53,7 +53,7 @@ local function getChoices(_bro) {
     return ::Math.min(MAX_CHOICES, ::Math.max(1, ret));
 }
 
-// What a brother favors and excludes, a char per attribute: "+", "-" or "0",
+// What a brother favors and neglects, a char per attribute: "+", "-" or "0",
 // the same not confirmed yet, and the attributes on the cards offered to him: "0,2,4,5,6;..."
 local FAVOR = "Vibe.Favor", DRAFT = "Vibe.Draft", UPS = "Vibe.Ups";
 
@@ -71,7 +71,7 @@ mod.hook("scripts/ui/global/data_helper", function (q) {
             Texts = {
                 LevelUp = _("Level Up")
                 FavorTitle = _("Choose Inclinations")
-                Favor = _("Favor some attributes, exclude others. This is for life!")
+                Favor = _("Favor some attributes, neglect others. This is for life!")
             }
         };
         return ret;
