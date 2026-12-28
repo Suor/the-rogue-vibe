@@ -1,6 +1,6 @@
 // mode: campaign seed=bbtest-battle fresh=1
 // mods: mod_vibe@dev mod_random_perk@dev mod_reforged stdlib@dev
-//       mod_hackflows_perks@dev
+//       mod_hackflows_perks@dev mod_bro_studio@dev
 // needs: ui
 
 local perks = "Screens.WorldCharacterScreen.mRightPanelModule.mPerksModule";
@@ -44,7 +44,7 @@ local upsOf = @(_t) _t.js("(function () {"
     + " return $(card).find('.vibe-up').get().map(function (up) {"
     + "  return [icons.indexOf($(up).find('img').attr('src')), +$(up).text()] }) }) })()");
 
-test("a level up asks for favors once, then a card gives a perk and 5 attributes", function (t) {
+test("a level up asks for favors once, then a card gives a perk and 3 attributes", function (t) {
     local bro = open(t, 2, 2);
     yield t.until(isOpen, 300, "the screen is open");
     local rolls = bro.m.Attributes.map(@(a) a[0]);
@@ -70,7 +70,7 @@ test("a level up asks for favors once, then a card gives a perk and 5 attributes
             seen[up[0]] <- true;
             t.eq(up[1], rolls[up[0]], "the roll of " + Attributes[up[0]]);
         }
-        t.eq(seen.len(), 5, "different attributes");
+        t.eq(seen.len(), 3, "different attributes");
     }
 
     local was = baseOf(bro), spent = bro.getPerkPointsSpent();
@@ -124,6 +124,26 @@ test("a lone perk point gives perks only, the tree gives none", function (t) {
     yield t.untilJs("$('.random-perk-card').length == 3", 1200);
     t.eq(t.js("[$('.random-perk-card .icon').length, $('.vibe-up').length]"), [3, 0]);
     cancel(t);
+});
+
+test("as many attributes as the game gives a level, Bro Studio changes it", function (t) {
+    local setting = ::MSU.System.ModSettings.getPanel("mod_bro_studio").getSetting("attrsUps");
+    local counts = @(t) upsOf(t).map(@(card) card.len());
+    // With all the attributes the cards would be the same
+    foreach (pair in [[5, [5, 5, 5]], [8, [8]], [1, [1, 1, 1]]]) {
+        setting.set(pair[0]);
+        if (pair[0] == 5) open(t, 1, 0, "+000-000");
+        else ::World.State.showCharacterScreen();
+        yield t.until(isOpen, 300, "the screen is open");
+        press(t, 85);
+        yield t.untilJs("$('.random-perk-card').length == " + pair[1].len());
+        t.eq(counts(t), pair[1], "" + pair[0]);
+        cancel(t);
+        yield t.untilJs("$('.popup-dialog').length == 0");
+        ::World.State.m.CharacterScreen.hide();
+        yield t.until(isClosed, 300, "the screen is closed");
+    }
+    setting.set(3);
 });
 
 test("what the level has changed is shown under the cards", function (t) {

@@ -1,9 +1,12 @@
 // Level up is a choice of cards, each a perk and attributes to raise, made on top of Random Perk
 (function () {
-    var UPS = 5, FAVORED = 5, EXCLUDED = 0.2, VETERAN_LEVEL = 15;
+    var FAVORED = 5, EXCLUDED = 0.2, VETERAN_LEVEL = 15;
 
     var Perks = CharacterScreenPerksModule.prototype;
     var Header = CharacterScreenLeftPanelHeaderModule.prototype;
+
+    // Other mods change it, Bro Studio does it each time the screen is shown
+    function upsCount() { return Constants.Game.MAX_STATS_INCREASE_COUNT; }
 
     function headerOf(_perks) {
         return _perks.mParent.mParent.mCharacterPanelModule.mCharacterPanelHeaderModule;
@@ -38,7 +41,7 @@
             return weight * ({'+': FAVORED, '-': EXCLUDED}[_vibe.Favor.charAt(i)] || 1);
         });
         var pool = _rolls.map(function (_, i) { return {Perk: {ID: i}}; });
-        return RandomPerk.sample(pool, UPS, weights).map(function (a) { return a.Perk.ID; })
+        return RandomPerk.sample(pool, upsCount(), weights).map(function (a) { return a.Perk.ID; })
             .sort().join(',');
     }
 
@@ -61,8 +64,9 @@
         var vibe = this.mDataSource.getSelectedBrother().vibe;
         if (rollsOf(this) && !vibe.Favor) return this.showVibeFavor();
         if (this.getRandomPerkCandidates().length > 0) return roll.call(this, _noCards);
-        var cards = [];
-        while (cards.length < vibe.Choices) cards.push({});
+        // All the attributes at once leave nothing to choose from
+        var choices = upsCount() < rollsOf(this).length ? vibe.Choices : 1, cards = [];
+        while (cards.length < choices) cards.push({});
         this.showRandomPerkCards(cards, vibe.Ups !== '');
     };
 
@@ -72,7 +76,8 @@
         var rolls = rollsOf(this), header = headerOf(this);
         if (rolls) {
             var ups = vibe.Ups.split(';');
-            if (!vibe.Ups || ups.length != _cards.length) {
+            if (!vibe.Ups || ups.length != _cards.length
+                    || ups[0].split(',').length != upsCount()) {
                 ups = [];
                 while (ups.length < _cards.length) {
                     var dealt = deal(rolls, vibe);

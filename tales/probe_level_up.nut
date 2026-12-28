@@ -9,7 +9,8 @@ local isOpen = @(t) ::World.State.m.CharacterScreen.isVisible()
 local press = @(_t, _code) _t.js("$(document).trigger($.Event('keyup', {keyCode: "
     + _code + "})), true");
 
-foreach (name in ["cards3", "ups3", "ups6", "cards6", "perks", "cards1", "veteran", "changes"]) {
+foreach (name in ["cards3", "ups3", "ups6", "cards6", "perks", "cards1", "veteran", "changes",
+                "five", "eight", "ups8"]) {
     local state = name;
     test(state, function (t) {
         local lang = "Rosetta" in getroottable() ? "ru" : "en";
@@ -25,7 +26,8 @@ foreach (name in ["cards3", "ups3", "ups6", "cards6", "perks", "cards1", "vetera
             foreach (s in ["traits/dumb_trait" "injury_permanent/brain_damage_injury"])
                 skills.add(::new("scripts/skills/" + s));
         bro.m.LevelUps = state == "perks" ? 0 : 1;
-        bro.setPerkPoints(state == "ups3" || state == "ups6" || state == "veteran" ? 0 : 1);
+        bro.setPerkPoints(state == "ups3" || state == "ups6" || state == "ups8"
+            || state == "veteran" ? 0 : 1);
         bro.m.Attributes = [];
         bro.fillAttributeLevelUpValues(10, false, state == "veteran");
         local asks = state == "cards3" || state == "changes";
@@ -36,6 +38,8 @@ foreach (name in ["cards3", "ups3", "ups6", "cards6", "perks", "cards1", "vetera
 
         ::World.State.showCharacterScreen();
         yield t.until(isOpen, 300, "the screen is open");
+        t.js("Constants.Game.MAX_STATS_INCREASE_COUNT = "
+            + (state == "five" ? 5 : state == "eight" || state == "ups8" ? 8 : 3));
         if (asks) {
             t.js("$('.level-container').click(), true");
             yield t.untilJs("$('.vibe-favor-popup').length > 0");

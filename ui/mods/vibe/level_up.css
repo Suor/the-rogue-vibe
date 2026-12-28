@@ -12,13 +12,14 @@
 
 .character-screen .ui-control.popup-dialog .vibe-ups
 {
+    display: table;
+    table-layout: fixed;
+    width: 100%;
     padding: 0.8rem 0 1.0rem;
-    white-space: nowrap;
 }
 .character-screen .ui-control.popup-dialog .vibe-up
 {
-    display: inline-block;
-    width: 20%;
+    display: table-cell;
     line-height: 2.4rem;
 }
 .character-screen .ui-control.popup-dialog .vibe-up img
@@ -37,7 +38,6 @@
 .character-screen .ui-control.popup-dialog .vibe-no-perk .vibe-up
 {
     display: block;
-    width: 100%;
     line-height: 3.4rem;
 }
 .character-screen .ui-control.popup-dialog .vibe-no-perk .vibe-up img
