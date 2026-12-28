@@ -35,10 +35,11 @@
     }
 
     function deal(_rolls, _vibe) {
+        // Only veteran rolls go under the usual minimums, all start from 1
+        var veteran = _rolls.some(function (roll, i) { return roll < _vibe.Mins[i]; });
         var weights = _rolls.map(function (roll, i) {
-            // Veteran ones are under the minimum
-            var weight = Math.max(1, roll - _vibe.Mins[i] + 1);
-            return weight * ({'+': FAVORED, '-': EXCLUDED}[_vibe.Favor.charAt(i)] || 1);
+            return (veteran ? roll : roll - _vibe.Mins[i] + 1)
+                * ({'+': FAVORED, '-': EXCLUDED}[_vibe.Favor.charAt(i)] || 1);
         });
         var pool = _rolls.map(function (_, i) { return {Perk: {ID: i}}; });
         return RandomPerk.sample(pool, upsCount(), weights).map(function (a) { return a.Perk.ID; })

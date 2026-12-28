@@ -191,22 +191,29 @@ test("what the level has changed is shown under the cards", function (t) {
     cancel(t);
 });
 
-test("weights: favored x5, excluded x0.2, a roll over its minimum", function (t) {
+// Minimums are 2 2 2 3 1 2 1 2
+foreach (c in [
+    {Name = "a roll over its minimum"
+     Rolls = [4 4 2 4 1 5 2 4], Weights = [150 6 10 20 10 40 20 30]}
+    {Name = "a veteran's one over 1"
+     Rolls = [2 2 1 2 1 1 2 1], Weights = [100 4 10 20 10 10 20 10]}
+]) {
+local rolls = c.Rolls, weights = c.Weights;
+test("weights: favored x5, excluded x0.2, " + c.Name, function (t) {
     local bro = open(t, 1, 0, "+-000000");
     ::World.State.m.CharacterScreen.hide();
     yield t.until(isClosed, 300, "the screen is closed");
-    local mins = ::Const.AttributesLevelUp.map(@(a) a.Min);
-    foreach (i, over in [2 2 0 1 0 3 1 2]) bro.m.Attributes[i][0] = mins[i] + over;
+    foreach (i, roll in rolls) bro.m.Attributes[i][0] = roll;
     ::World.State.showCharacterScreen();
     yield t.until(isOpen, 300, "the screen is open");
     t.js("(function () { var sample = RandomPerk.sample; RandomPerk.sample = function (p, n, w) {"
         + " window.vibeWeights = w; RandomPerk.sample = sample; return sample(p, n, w) } })()");
     press(t, 85);
     yield t.untilJs("$('.random-perk-card').length == 3");
-    t.eq(t.js("vibeWeights.map(function (w) { return Math.round(w * 10) })"),
-        [150, 6, 10, 20, 10, 40, 20, 30]);
+    t.eq(t.js("vibeWeights.map(function (w) { return Math.round(w * 10) })"), weights);
     cancel(t);
 });
+}
 
 test("the cards survive a reload", function (t) {
     open(t, 1, 1, "+000-000");
