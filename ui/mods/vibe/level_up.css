@@ -48,31 +48,56 @@
     vertical-align: middle;
 }
 
+/* As the usual one, but wider: two more buttons a row */
+.character-screen .ui-control.popup-dialog.vibe-favor-popup
+{
+    width: 74.0rem;
+    height: 35.0rem;
+    background-image: url("coui://gfx/ui/skin/popup_background_600x300.png");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
 .character-screen .ui-control.popup-dialog .vibe-favor-text
 {
     line-height: 3.0rem;
     text-align: center;
 }
-/* The bars and the sides give place to more buttons */
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .levelup-container
 {
-    padding-left: 3.6rem;
-    padding-right: 3.6rem;
+    padding: 1.6rem 5.4rem 0;
 }
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .levelup-container .column
 {
-    width: 26.2rem;
+    width: 29.6rem;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .levelup-container .column + .column
+{
+    margin-left: 4.0rem;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .levelup-container .row
+{
+    height: 3.6rem;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .levelup-container .row > img
+{
+    left: 0;
 }
 .character-screen .ui-control.popup-dialog.vibe-favor-popup
     .levelup-container .row > .l-progressbar-container
 {
-    width: 8.3rem;
+    left: 3.4rem;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .levelup-container .row .talent
+{
+    top: -1.0rem;
+    left: 3.1rem;
 }
 .character-screen .ui-control.popup-dialog.vibe-favor-popup
     .levelup-container .row > .l-increase-button-container
 {
-    left: 13.2rem;
-    width: 12.6rem;
+    top: 0;
+    left: 17.4rem;
+    width: 12.2rem;
 }
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-favor-button
 {
@@ -105,4 +130,9 @@
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .button-8:not(.is-active):hover > *
 {
     opacity: 1;
+}
+/* What isn't neutral stands out */
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .button-8.vibe-neutral.is-active
+{
+    background-image: url("coui://gfx/ui/skin/lvl_up_button_default.png");
 }

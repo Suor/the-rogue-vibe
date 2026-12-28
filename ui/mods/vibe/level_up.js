@@ -155,7 +155,7 @@
 
         source.notifyBackendPopupDialogIsVisible(true);
         var dialog = $('.character-screen').createPopupDialog(vibe.Texts.FavorTitle, null, null,
-            'levelup-popup vibe-favor-popup');
+            'vibe-favor-popup');
         dialog.addPopupDialogSubHeader($('<div class="vibe-favor-text text-font-normal'
             + ' font-color-description"/>').text(vibe.Texts.Favor));
         dialog.addPopupDialogOkButton(function (_dialog) {
@@ -165,7 +165,10 @@
             self.rollRandomPerk();
         });
         dialog.addPopupDialogCancelButton(close);
-        dialog.addPopupDialogContent(headerOf(this).createLevelUpDialogContent());
+        var content = headerOf(this).createLevelUpDialogContent();
+        // Shown under the cards
+        content.find('.changes').remove();
+        dialog.addPopupDialogContent(content);
 
         attributesOf(this).forEach(function (a, i) {
             var box = a.Button.parent().empty();
@@ -175,7 +178,7 @@
                     favor[i] = s.Sign;
                     box.find('.ui-control').removeClass('is-active');
                     _button.addClass('is-active');
-                }, 'font-bold', 8, s.Icon && Path.GFX + s.Icon)
+                }, s.Icon ? '' : 'vibe-neutral font-bold', 8, s.Icon && Path.GFX + s.Icon)
                     .toggleClass('is-active', favor[i] == s.Sign);
             });
         });
