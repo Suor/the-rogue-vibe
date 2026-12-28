@@ -9,31 +9,20 @@ local isOpen = @(t) ::World.State.m.CharacterScreen.isVisible()
 local press = @(_t, _code) _t.js("$(document).trigger($.Event('keyup', {keyCode: "
     + _code + "})), true");
 
-foreach (name in ["cards3", "ups3", "ups6", "cards6", "perks", "cards1", "veteran", "changes",
-                "five", "eight", "ups8", "cards8", "repeat"]) {
+foreach (name in ["cards3", "ups3", "ups4", "cards4", "perks", "cards1", "veteran", "changes",
+                "five", "eight", "ups8", "repeat"]) {
     local state = name;
     test(state, function (t) {
         local lang = "Rosetta" in getroottable() ? "ru" : "en";
         local bro = t.roster()[0], skills = bro.getSkills();
         foreach (id in ["bright" "dumb" "determined" "mad"]) skills.removeByID("trait." + id);
-        if (state == "ups6" || state == "cards6") {
-            foreach (s in ["traits/bright_trait" "perks/perk_student" "traits/mad_trait"])
-                skills.add(::new("scripts/skills/" + s));
-            while (::UIDataHelper.convertEntityToUIData(bro, null).vibe.Choices < 6)
-                bro.m.LevelUpsSpent++;
-        }
-        if (state == "cards8") {
-            foreach (s in ["traits/bright_trait" "perks/perk_student" "traits/mad_trait"
-                           "traits/irrational_trait" "backgrounds/apprentice_background"])
-                skills.add(::new("scripts/skills/" + s));
-            while (::UIDataHelper.convertEntityToUIData(bro, null).vibe.Choices < 8)
-                bro.m.LevelUpsSpent++;
-        }
+        if (state == "ups4" || state == "cards4")
+            skills.add(::new("scripts/skills/traits/bright_trait"));
         if (state == "cards1")
             foreach (s in ["traits/dumb_trait" "injury_permanent/brain_damage_injury"])
                 skills.add(::new("scripts/skills/" + s));
         bro.m.LevelUps = state == "perks" ? 0 : 1;
-        bro.setPerkPoints(state == "ups3" || state == "ups6" || state == "ups8"
+        bro.setPerkPoints(state == "ups3" || state == "ups4" || state == "ups8"
             || state == "veteran" ? 0 : 1);
         bro.m.Attributes = [];
         bro.fillAttributeLevelUpValues(10, false, state == "veteran");

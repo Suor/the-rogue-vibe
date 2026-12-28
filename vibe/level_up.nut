@@ -6,7 +6,7 @@ local _ = "Rosetta" in getroottable() ? ::Rosetta._ : @(s) s;
 local XP_MULT = 2;
 
 // Cards to choose from, changed by skills
-local CHOICES = 3;
+local CHOICES = 3, MAX_CHOICES = 4;
 local CHANGES = {
     ["trait.bright"] = 1,
     ["trait.dumb"] = -1,
@@ -38,7 +38,7 @@ local function getChoices(_bro) {
     foreach (id, range in RANDOM_CHANGES) if (skills.hasSkill(id))
         ret += ::Reforged.Math.randWithSeed(range[0], range[1], _bro.getUID(), id,
                                             _bro.m.LevelUpsSpent, _bro.getPerkPointsSpent());
-    return ::Math.max(1, ret);
+    return ::Math.min(MAX_CHOICES, ::Math.max(1, ret));
 }
 
 // What a brother favors and excludes, a char per attribute: "+", "-" or "0",

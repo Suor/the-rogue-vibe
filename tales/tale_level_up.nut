@@ -14,20 +14,21 @@ local hire = function (_background) {
 }
 local choicesOf = @(_bro) ::UIDataHelper.convertEntityToUIData(_bro, null).vibe.Choices;
 
-test("traits and backgrounds change how many cards there are, one at least", function (t) {
+test("traits and backgrounds change how many cards there are, 1 to 4", function (t) {
     local got = [];
     foreach (scripts in [
         [], ["traits/bright_trait"], ["traits/dumb_trait"], ["traits/determined_trait"],
         ["injury_permanent/brain_damage_injury"], ["perks/perk_student"],
         ["traits/cocky_trait"], ["traits/old_trait"],
         ["traits/dumb_trait" "injury_permanent/brain_damage_injury"],
-        ["traits/dumb_trait" "injury_permanent/brain_damage_injury" "traits/determined_trait"]
+        ["traits/dumb_trait" "injury_permanent/brain_damage_injury" "traits/determined_trait"],
+        ["traits/bright_trait" "perks/perk_student"]
     ]) {
         local bro = hire("farmhand");
         foreach (script in scripts) bro.getSkills().add(::new("scripts/skills/" + script));
         got.push(choicesOf(bro));
     }
-    t.eq(got, [3 4 2 2 2 4 2 2 1 1]);
+    t.eq(got, [3 4 2 2 2 4 2 2 1 1 4]);
 });
 
 test("wild backgrounds take one card away, learned ones add one", function (t) {
@@ -57,7 +58,6 @@ test(script + " changes the number of cards at random each level", function (t) 
 });
 }
 
-test("perk points and rolls come until level 15", function (t) {
 test("battles give twice the experience, events as much as before", function (t) {
     // Hardened has raised it itself
     local mult = 2 * (::Hooks.hasMod("mod_hardened") ? 1.0 : 0.85);
@@ -71,6 +71,7 @@ test("battles give twice the experience, events as much as before", function (t)
         * ::Const.Difficulty.XPMult[::World.Assets.getDifficulty()] * ::World.Assets.m.XPMult)]);
 });
 
+test("perk points and rolls come until level 15", function (t) {
     local bro = hire("farmhand");
     bro.m.Level = 1;
     bro.m.LevelUps = 0;
