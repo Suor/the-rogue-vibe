@@ -271,10 +271,14 @@
             tilt();
             SIGNS.forEach(function (sign) {
                 var side = $('<div class="side"/>').appendTo(rocker).click(function () {
-                    favor[i] = favor[i] == sign ? '0' : sign;
+                    var was = favor[i];
+                    favor[i] = was == sign ? '0' : sign;
                     vibe.Draft = favor.join('');
                     save(self);
                     tilt();
+                    if (favor[i] != was)
+                        SQ.call(source.mSQHandle, 'onVibeRocker',
+                                [favor[i] == '0' ? 'level' : 'push']);
                 }).hover(function () {
                     // Gives a bit to where a push will move it
                     var to = sign == '0' ? favor[i] : sign;

@@ -361,6 +361,27 @@ test("a rocker gives to where a push moves it, a second push levels it", functio
     favorButton(t, "Cancel");
 });
 
+test("a rocker clacks when pushed, softer when levelled, not under the mouse", function (t) {
+    open(t, 1, 0);
+    yield t.until(isOpen, 300, "the screen is open");
+    press(t, 85);
+    yield t.untilJs("$('.vibe-rocker').length == 8");
+    t.state.sound <- ::Sound;
+    ::getroottable().Sound = {
+        Played = []
+        function play(_file, _volume) { Played.push(_file); }
+    };
+    t.js("$('.vibe-rocker:first .side:first').trigger('mouseenter'), true");
+    // The second push in the middle moves nothing
+    foreach (i in [0 2 1 1 3]) pick(t, i);
+    yield t.until(@(t) ::Sound.Played.len() >= 4, 120, "played");
+    local played = ::Sound.Played;
+    ::getroottable().Sound = t.state.sound;
+    t.eq(played, ["sounds/vibe/rocker_push.wav" "sounds/vibe/rocker_push.wav"
+                  "sounds/vibe/rocker_level.wav" "sounds/vibe/rocker_push.wav"]);
+    favorButton(t, "Cancel");
+});
+
 test("inclinations are marked for the bro shown only", function (t) {
     open(t, 1, 0, "-000000+");
     yield t.until(isOpen, 300, "the screen is open");

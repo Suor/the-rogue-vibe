@@ -83,6 +83,9 @@ mod.hook("scripts/ui/screens/character/character_screen", function (q) {
         flags.set(UPS, _data[2]);
         flags.set(DRAFT, _data[3]);
     }
+    q.onVibeRocker <- function (_data) {
+        ::Sound.play("sounds/vibe/rocker_" + _data[0] + ".wav", ::Const.Sound.Volume.Inventory);
+    }
 });
 
 // Levels come faster, so 15 costs and scares enemies as 11 did
