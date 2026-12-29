@@ -204,9 +204,31 @@
         takeCard.call(this, _card);
     };
 
-    // The usual level up dialog with a choice in place of the rolls: neglected, neutral, favored
-    var SIGNS = [{Sign: '-', Icon: 'ui/icons/cancel.png'}, {Sign: '0', Text: '~'},
-                 {Sign: '+', Icon: 'ui/buttons/time_fast.png'}];
+    // Attributes he is inclined to or against are marked on the character screen
+    var ICONS = {'-': 'ui/mods/vibe/neglected.png', '+': 'ui/buttons/time_fast.png'};
+    var ATTRIBUTES = ['Hitpoints', 'Bravery', 'Fatigue', 'Initiative',
+                      'MeleeSkill', 'RangeSkill', 'MeleeDefense', 'RangeDefense'];
+    var Stats = CharacterScreenStatsModule.prototype;
+    Stats.markVibeFavor = function () {
+        var brother = this.mDataSource.getSelectedBrother();
+        // Ultra Bros moves attributes between the columns
+        var rows = $.extend({}, this.mLeftStatsRows, this.mMiddleStatsRows);
+        this.mContainer.find('.vibe-favor-mark').remove();
+        ATTRIBUTES.forEach(function (name, i) {
+            var icon = brother && ICONS[brother.vibe.Favor.charAt(i)];
+            if (icon) $('<img class="vibe-favor-mark"/>').attr('src', Path.GFX + icon)
+                .appendTo(rows[name].Progressbar.parent());
+        });
+    };
+    var setStats = Stats.setProgressbarValues;
+    Stats.setProgressbarValues = function (_data) {
+        setStats.call(this, _data);
+        this.markVibeFavor();
+    };
+
+    // The usual level up dialog with a rocker in place of the rolls,
+    // pushed left to neglect, right to favor, in the middle to level it
+    var SIGNS = ['-', '0', '+'];
     Perks.showVibeFavor = function () {
         var self = this, source = this.mDataSource, vibe = source.getSelectedBrother().vibe;
         var favor = (vibe.Draft || '00000000').split('');
@@ -224,6 +246,7 @@
             vibe.Favor = favor.join('');
             vibe.Draft = '';
             save(self);
+            self.mParent.mParent.mCharacterPanelModule.mStatsModule.markVibeFavor();
             close(_dialog);
             self.rollRandomPerk();
         });
@@ -240,16 +263,16 @@
             [row.children('img:first'), meter].forEach(function (part) {
                 part.bindTooltip({contentType: 'ui-element', elementId: a.TooltipId});
             });
-            SIGNS.forEach(function (s) {
-                var layout = $('<div class="vibe-favor-button"/>').appendTo(box);
-                layout.createTextButton(s.Text, function (_button) {
-                    favor[i] = s.Sign;
+            var rocker = $('<div class="vibe-rocker"/>').attr('data-sign', favor[i]).appendTo(box);
+            SIGNS.forEach(function (sign) {
+                var side = $('<div class="side"/>').appendTo(rocker).click(function () {
+                    favor[i] = sign;
                     vibe.Draft = favor.join('');
                     save(self);
-                    box.find('.ui-control').removeClass('is-active');
-                    _button.addClass('is-active');
-                }, s.Icon ? '' : 'vibe-neutral font-bold', 8, s.Icon && Path.GFX + s.Icon)
-                    .toggleClass('is-active', favor[i] == s.Sign);
+                    rocker.attr('data-sign', sign);
+                });
+                if (ICONS[sign]) $('<img/>').attr('src', Path.GFX + ICONS[sign])
+                    .addClass(sign == '+' ? 'favor' : 'neglect').appendTo(side);
             });
         });
     };

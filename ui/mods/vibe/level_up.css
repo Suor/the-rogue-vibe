@@ -48,10 +48,10 @@
     vertical-align: middle;
 }
 
-/* As the usual one, but wider: two more buttons a row */
+/* As the usual one, but wider: a rocker is longer than a button */
 .character-screen .ui-control.popup-dialog.vibe-favor-popup
 {
-    width: 68.4rem;
+    width: 63.2rem;
     height: 34.25rem;
     background-image: url("coui://gfx/ui/skin/popup_background_600x300.png");
     background-size: 100% 100%;
@@ -74,7 +74,7 @@
 }
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .levelup-container .column
 {
-    width: 29.6rem;
+    width: 27.0rem;
 }
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .levelup-container .column + .column
 {
@@ -104,42 +104,60 @@
 {
     top: 0;
     left: 17.4rem;
-    width: 12.2rem;
+    width: 9.6rem;
 }
-.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-favor-button
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker
 {
-    float: left;
-    width: 4.2rem;
+    width: 9.6rem;
     height: 2.8rem;
+    background-image: url("coui://gfx/ui/mods/vibe/rocker_level.png");
+    background-size: 100% 100%;
 }
-.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-favor-button + .vibe-favor-button
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-sign="-"]
 {
-    margin-left: -0.2rem;
+    background-image: url("coui://gfx/ui/mods/vibe/rocker_left.png");
 }
-.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-favor-button img
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-sign="+"]
 {
-    top: 0;
+    background-image: url("coui://gfx/ui/mods/vibe/rocker_right.png");
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker .side
+{
+    position: relative;
+    float: left;
+    width: 3.2rem;
+    height: 100%;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker img
+{
+    position: absolute;
+    top: 0.2rem;
+    bottom: 0;
+    left: 0.9rem;
     height: 1.7rem;
-}
-/* One of several is chosen, the rest are gray */
-.character-screen .ui-control.popup-dialog.vibe-favor-popup .button-8:not(.is-active)
-{
-    background-image: url("coui://gfx/ui/skin/lvl_up_button_inactive.png");
-}
-.character-screen .ui-control.popup-dialog.vibe-favor-popup .button-8:not(.is-active):hover
-{
-    background-image: url("coui://gfx/ui/skin/lvl_up_button_default.png");
-}
-.character-screen .ui-control.popup-dialog.vibe-favor-popup .button-8:not(.is-active) > *
-{
+    margin: auto;
     opacity: 0.4;
 }
-.character-screen .ui-control.popup-dialog.vibe-favor-popup .button-8:not(.is-active):hover > *
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker img.favor
+{
+    left: auto;
+    right: 0.9rem;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker .side:hover img,
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-sign="-"] img.neglect,
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-sign="+"] img.favor
 {
     opacity: 1;
 }
-/* What isn't neutral stands out */
-.character-screen .ui-control.popup-dialog.vibe-favor-popup .button-8.vibe-neutral.is-active
+
+/* Across the meter from the talent stars */
+.character-screen-container .stats-module .stats-row img.vibe-favor-mark
 {
-    background-image: url("coui://gfx/ui/skin/lvl_up_button_default.png");
+    position: absolute;
+    top: 0.2rem;
+    bottom: 0;
+    right: 0.5rem;
+    width: auto;
+    height: 1.3rem;
+    margin: auto;
 }

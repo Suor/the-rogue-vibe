@@ -39,11 +39,14 @@ local cancel = @(_t) _t.js("$('.random-perk-popup').findPopupDialogCancelButton(
 // The inclinations dialog: its button and what is chosen in each row, 0 to 2
 local favorButton = @(_t, _name) _t.js("$('.vibe-favor-popup').parent().findPopupDialog"
     + _name + "Button().click(), true");
-local picked = @(_t) _t.js("$('.vibe-favor-button .ui-control').get().map(function (b, i) {"
-    + " return $(b).hasClass('is-active') ? i % 3 : -1 })"
-    + ".filter(function (i) { return i >= 0 })");
-local pick = @(_t, _i) _t.js("$('.vibe-favor-popup .vibe-favor-button .ui-control').eq("
+local picked = @(_t) _t.js("$('.vibe-rocker').get().map(function (r) {"
+    + " return '-0+'.indexOf($(r).attr('data-sign')) })");
+local pick = @(_t, _i) _t.js("$('.vibe-favor-popup .vibe-rocker .side').eq("
     + _i + ").click(), true");
+// Marks on the character screen, by a row's icon
+local marks = @(_t) _t.js("$('.stats-module .vibe-favor-mark').get().map(function (m) {"
+    + " return [$(m).closest('.stats-row').find('img:first'), $(m)].map(function (img) {"
+    + "  return img.attr('src').split('/').pop() }).join(' ') })");
 
 // The attributes and rolls on each card, by icons
 local upsOf = @(_t) _t.js("(function () {"
@@ -60,14 +63,17 @@ test("a level up asks for favors once, then a card gives a perk and 3 attributes
     yield t.until(isOpen, 300, "the screen is open");
     local rolls = bro.m.Attributes.map(@(a) a[0]);
     t.js("$('.level-container').click(), true");
-    yield t.untilJs("$('.vibe-favor-popup .vibe-favor-button').length == 24");
+    yield t.untilJs("$('.vibe-favor-popup .vibe-rocker').length == 8");
     t.eq(t.js(perks + ".isVisible()"), true, "on the perks tab");
     t.eq(picked(t), [1 1 1 1 1 1 1 1], "all are neutral");
     // By rows: Hitpoints for, Bravery for and back, Initiative against,
     // Ranged Skill against, then for
     foreach (i in [2, 8, 7, 9, 15, 17]) pick(t, i);
     t.eq(picked(t), [2 1 1 0 1 2 1 1]);
+    t.eq(marks(t), [], "nothing is marked until confirmed");
     favorButton(t, "Ok");
+    t.eq(marks(t), ["health.png time_fast.png" "initiative.png neglected.png"
+                    "ranged_skill.png time_fast.png"]);
     yield t.untilJs("$('.random-perk-lit').length > 0", 120);
     t.eq(t.js("$('.vibe-favor-popup').length"), 0, "the question is closed");
     yield t.untilJs("$('.random-perk-card').length == 3", 1200);
@@ -291,7 +297,7 @@ test("only an icon and a meter show a tooltip in inclinations, not buttons", fun
     open(t, 1, 0);
     yield t.until(isOpen, 300, "the screen is open");
     press(t, 85);
-    yield t.untilJs("$('.vibe-favor-button').length == 24");
+    yield t.untilJs("$('.vibe-rocker').length == 8");
     // Moves the mouse as the page sees it, to a point of a row's part, keeps tooltips asked for
     t.js(@"(function () {
         var over = null, tm = Screens.TooltipScreen.mTooltipModule;
@@ -323,17 +329,32 @@ test("only an icon and a meter show a tooltip in inclinations, not buttons", fun
         + ".mCharacterPanelModule.mCharacterPanelHeaderModule.mLevelUp" + _side + "StatsRows)");
     foreach (c in [
         [1, "> img:first", 0.5, 0.5, [id(t, "Left", 1)]],
-        [2, ".vibe-favor-button:first", 0.5, 0.5, []],
+        [2, ".vibe-rocker .side:first", 0.5, 0.5, []],
         [1, ".l-progressbar-container", 0.5, 0.5, [id(t, "Left", 1)]],
-        [6, ".vibe-favor-button:last", 0.5, 0.5, []],
+        [6, ".vibe-rocker .side:last", 0.5, 0.5, []],
         // Under the stars
         [1, ".l-progressbar-container", 0.1, 0.1, [id(t, "Left", 1)]],
     ]) {
         t.js("vibeMove(" + c[0] + ", '" + c[1] + "', " + c[2] + ", " + c[3] + "), true");
-        yield t.frames(40);
+        if (c[4].len() > 0) yield t.untilJs("vibeAsked.length > 0");
+        else yield t.frames(40);
         t.eq(t.js("vibeAsked"), c[4], "row " + c[0] + " " + c[1]);
     }
     favorButton(t, "Cancel");
+});
+
+test("inclinations are marked for the bro shown only", function (t) {
+    open(t, 1, 0, "-000000+");
+    yield t.until(isOpen, 300, "the screen is open");
+    local his = ["health.png neglected.png" "ranged_defense.png time_fast.png"];
+    t.eq(marks(t), his);
+    local select = @(t, _i) t.js("(function (s) { s.selectedBrotherById("
+        + t.roster()[_i].getID() + ") })(Screens.WorldCharacterScreen.mDataSource), true");
+    select(t, 1);
+    t.eq(marks(t), []);
+    select(t, 0);
+    t.eq(marks(t), his);
+    ::World.State.m.CharacterScreen.hide();
 });
 
 test("the cards survive a reload", function (t) {
