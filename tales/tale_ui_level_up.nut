@@ -287,6 +287,55 @@ test("inclinations chosen are there after a cancel and a reload", function (t) {
     cancel(t);
 });
 
+test("only an icon and a meter show a tooltip in inclinations, not buttons", function (t) {
+    open(t, 1, 0);
+    yield t.until(isOpen, 300, "the screen is open");
+    press(t, 85);
+    yield t.untilJs("$('.vibe-favor-button').length == 24");
+    // Moves the mouse as the page sees it, to a point of a row's part, keeps tooltips asked for
+    t.js(@"(function () {
+        var over = null, tm = Screens.TooltipScreen.mTooltipModule;
+        var query = tm.notifyBackendQueryTooltipData;
+        tm.notifyBackendQueryTooltipData = function (_data) {
+            vibeAsked.push(_data.elementId);
+            return query.apply(this, arguments);
+        };
+        window.vibeMove = function (row, part, x, y) {
+            var box = $('.vibe-favor-popup .row').eq(row).find(part)[0].getBoundingClientRect();
+            x = box.left + box.width * x;
+            y = box.top + box.height * y;
+            var to = document.elementFromPoint(x, y);
+            // The original's page has no MouseEvent constructor
+            var send = function (el, type, related) {
+                var e = document.createEvent('MouseEvents');
+                e.initMouseEvent(type, true, true, window, 0, x, y, x, y,
+                                 false, false, false, false, 0, related);
+                el.dispatchEvent(e);
+            };
+            if (over) send(over, 'mouseout', to);
+            send(to, 'mouseover', over);
+            over = to;
+            window.vibeAsked = [];
+        };
+    })(), true");
+    local id = @(t, _side, _row) t.js("(function (rows) {"
+        + " return rows[Object.keys(rows)[" + _row + "]].TooltipId })(Screens.WorldCharacterScreen"
+        + ".mCharacterPanelModule.mCharacterPanelHeaderModule.mLevelUp" + _side + "StatsRows)");
+    foreach (c in [
+        [1, "> img:first", 0.5, 0.5, [id(t, "Left", 1)]],
+        [2, ".vibe-favor-button:first", 0.5, 0.5, []],
+        [1, ".l-progressbar-container", 0.5, 0.5, [id(t, "Left", 1)]],
+        [6, ".vibe-favor-button:last", 0.5, 0.5, []],
+        // Under the stars
+        [1, ".l-progressbar-container", 0.1, 0.1, [id(t, "Left", 1)]],
+    ]) {
+        t.js("vibeMove(" + c[0] + ", '" + c[1] + "', " + c[2] + ", " + c[3] + "), true");
+        yield t.frames(40);
+        t.eq(t.js("vibeAsked"), c[4], "row " + c[0] + " " + c[1]);
+    }
+    favorButton(t, "Cancel");
+});
+
 test("the cards survive a reload", function (t) {
     open(t, 1, 1, "+000-000");
     yield t.until(isOpen, 300, "the screen is open");

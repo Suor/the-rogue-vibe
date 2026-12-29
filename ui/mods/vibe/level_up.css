@@ -97,6 +97,7 @@
 {
     top: -1.0rem;
     left: 3.1rem;
+    pointer-events: none;
 }
 .character-screen .ui-control.popup-dialog.vibe-favor-popup
     .levelup-container .row > .l-increase-button-container

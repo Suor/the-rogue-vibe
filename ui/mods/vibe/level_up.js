@@ -234,7 +234,12 @@
         dialog.addPopupDialogContent(content);
 
         attributesOf(this).forEach(function (a, i) {
-            var box = a.Button.parent().empty();
+            var box = a.Button.parent().empty(), meter = a.Progressbar.parent(), row = box.parent();
+            // Over a button it covers the rows above
+            row.unbindTooltip();
+            [row.children('img:first'), meter].forEach(function (part) {
+                part.bindTooltip({contentType: 'ui-element', elementId: a.TooltipId});
+            });
             SIGNS.forEach(function (s) {
                 var layout = $('<div class="vibe-favor-button"/>').appendTo(box);
                 layout.createTextButton(s.Text, function (_button) {
