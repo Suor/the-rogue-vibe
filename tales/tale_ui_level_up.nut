@@ -200,12 +200,12 @@ test("what the level has changed is shown under the cards", function (t) {
 // Minimums are 2 2 2 3 1 2 1 2
 foreach (c in [
     {Name = "a roll over its minimum"
-     Rolls = [4 4 2 4 1 5 2 4], Weights = [150 6 10 20 10 40 20 30]}
+     Rolls = [4 4 2 4 1 5 2 4], Weights = [162 3 9 18 9 36 18 27]}
     {Name = "a veteran's one over 1"
-     Rolls = [2 2 1 2 1 1 2 1], Weights = [100 4 10 20 10 10 20 10]}
+     Rolls = [2 2 1 2 1 1 2 1], Weights = [108 2 9 18 9 9 18 9]}
 ]) {
 local rolls = c.Rolls, weights = c.Weights;
-test("weights: favored x5, neglected x0.2, " + c.Name, function (t) {
+test("weights: favored x6, neglected x1/9, " + c.Name, function (t) {
     local bro = open(t, 1, 0, "+-000000");
     ::World.State.m.CharacterScreen.hide();
     yield t.until(isClosed, 300, "the screen is closed");
@@ -216,7 +216,7 @@ test("weights: favored x5, neglected x0.2, " + c.Name, function (t) {
         + " window.vibeWeights = w; RandomPerk.sample = sample; return sample(p, n, w) } })()");
     press(t, 85);
     yield t.untilJs("$('.random-perk-card').length == 3");
-    t.eq(t.js("vibeWeights.map(function (w) { return Math.round(w * 10) })"), weights);
+    t.eq(t.js("vibeWeights.map(function (w) { return Math.round(w * 9) })"), weights);
     cancel(t);
 });
 }

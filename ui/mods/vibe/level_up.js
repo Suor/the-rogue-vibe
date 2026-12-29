@@ -1,6 +1,6 @@
 // Level up is a choice of cards, each a perk and attributes to raise, made on top of Random Perk
 (function () {
-    var FAVORED = 5, NEGLECTED = 0.2, VETERAN_LEVEL = 15;
+    var FAVORED = 6, NEGLECTED = 1 / 9, VETERAN_LEVEL = 15;
 
     var Perks = CharacterScreenPerksModule.prototype;
     var Header = CharacterScreenLeftPanelHeaderModule.prototype;
