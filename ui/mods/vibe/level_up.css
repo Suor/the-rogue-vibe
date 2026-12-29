@@ -106,18 +106,28 @@
     left: 17.4rem;
     width: 9.6rem;
 }
+/* A raised end rises over the frame */
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker
 {
     width: 9.6rem;
-    height: 2.8rem;
+    height: 3.4rem;
+    margin-top: -0.6rem;
     background-image: url("coui://gfx/ui/mods/vibe/rocker_level.png");
     background-size: 100% 100%;
 }
-.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-sign="-"]
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-tilt="left"]
 {
     background-image: url("coui://gfx/ui/mods/vibe/rocker_left.png");
 }
-.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-sign="+"]
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-tilt="left_half"]
+{
+    background-image: url("coui://gfx/ui/mods/vibe/rocker_left_half.png");
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-tilt="right_half"]
+{
+    background-image: url("coui://gfx/ui/mods/vibe/rocker_right_half.png");
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-tilt="right"]
 {
     background-image: url("coui://gfx/ui/mods/vibe/rocker_right.png");
 }
@@ -131,17 +141,44 @@
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker img
 {
     position: absolute;
-    top: 0.2rem;
-    bottom: 0;
+    top: 0.9rem;
     left: 0.9rem;
     height: 1.7rem;
-    margin: auto;
     opacity: 0.4;
 }
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker img.favor
 {
     left: auto;
     right: 0.9rem;
+}
+/* Icons go with the surface */
+.character-screen .ui-control.popup-dialog.vibe-favor-popup
+    .vibe-rocker[data-tilt="left"] img.favor,
+.character-screen .ui-control.popup-dialog.vibe-favor-popup
+    .vibe-rocker[data-tilt="right"] img.neglect
+{
+    top: 0.6rem;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup
+    .vibe-rocker[data-tilt="left_half"] img.favor,
+.character-screen .ui-control.popup-dialog.vibe-favor-popup
+    .vibe-rocker[data-tilt="right_half"] img.neglect
+{
+    top: 0.75rem;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup
+    .vibe-rocker[data-tilt="left_half"] img.neglect,
+.character-screen .ui-control.popup-dialog.vibe-favor-popup
+    .vibe-rocker[data-tilt="right_half"] img.favor
+{
+    top: 1.05rem;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup
+    .vibe-rocker[data-tilt="left"] img.neglect,
+.character-screen .ui-control.popup-dialog.vibe-favor-popup
+    .vibe-rocker[data-tilt="right"] img.favor
+{
+    top: 1.2rem;
 }
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker .side:hover img,
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-sign="-"] img.neglect,

@@ -343,6 +343,24 @@ test("only an icon and a meter show a tooltip in inclinations, not buttons", fun
     favorButton(t, "Cancel");
 });
 
+test("a rocker gives to where a push moves it, a second push levels it", function (t) {
+    open(t, 1, 0);
+    yield t.until(isOpen, 300, "the screen is open");
+    press(t, 85);
+    yield t.untilJs("$('.vibe-rocker').length == 8");
+    // A side by index and what is done to it, then the tilt
+    foreach (c in [
+        [0 "mouseenter" "left_half"], [0 "mouseleave" "level"], [1 "mouseenter" "level"],
+        [2 "mouseenter" "right_half"], [2 "click" "right"], [1 "mouseenter" "right_half"],
+        [1 "mouseleave" "right"], [2 "mouseenter" "right"], [2 "click" "level"],
+        [0 "click" "left"], [2 "mouseenter" "right_half"], [1 "click" "level"],
+    ]) {
+        t.js("$('.vibe-rocker:first .side').eq(" + c[0] + ").trigger('" + c[1] + "'), true");
+        t.eq(t.js("$('.vibe-rocker:first').attr('data-tilt')"), c[2], c[0] + " " + c[1]);
+    }
+    favorButton(t, "Cancel");
+});
+
 test("inclinations are marked for the bro shown only", function (t) {
     open(t, 1, 0, "-000000+");
     yield t.until(isOpen, 300, "the screen is open");

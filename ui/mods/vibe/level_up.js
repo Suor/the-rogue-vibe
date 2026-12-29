@@ -227,8 +227,9 @@
     };
 
     // The usual level up dialog with a rocker in place of the rolls,
-    // pushed left to neglect, right to favor, in the middle to level it
+    // pushed left to neglect, right to favor, in the middle or once more to level it
     var SIGNS = ['-', '0', '+'];
+    var TILTS = {'-': 'left', '0': 'level', '+': 'right'};
     Perks.showVibeFavor = function () {
         var self = this, source = this.mDataSource, vibe = source.getSelectedBrother().vibe;
         var favor = (vibe.Draft || '00000000').split('');
@@ -263,14 +264,22 @@
             [row.children('img:first'), meter].forEach(function (part) {
                 part.bindTooltip({contentType: 'ui-element', elementId: a.TooltipId});
             });
-            var rocker = $('<div class="vibe-rocker"/>').attr('data-sign', favor[i]).appendTo(box);
+            var rocker = $('<div class="vibe-rocker"/>').appendTo(box);
+            var tilt = function (_tilt) {
+                rocker.attr({'data-sign': favor[i], 'data-tilt': _tilt || TILTS[favor[i]]});
+            };
+            tilt();
             SIGNS.forEach(function (sign) {
                 var side = $('<div class="side"/>').appendTo(rocker).click(function () {
-                    favor[i] = sign;
+                    favor[i] = favor[i] == sign ? '0' : sign;
                     vibe.Draft = favor.join('');
                     save(self);
-                    rocker.attr('data-sign', sign);
-                });
+                    tilt();
+                }).hover(function () {
+                    // Gives a bit to where a push will move it
+                    var to = sign == '0' ? favor[i] : sign;
+                    tilt(to != '0' && (sign == '0' || favor[i] != sign) && TILTS[to] + '_half');
+                }, function () { tilt(); });
                 if (ICONS[sign]) $('<img/>').attr('src', Path.GFX + ICONS[sign])
                     .addClass(sign == '+' ? 'favor' : 'neglect').appendTo(side);
             });
