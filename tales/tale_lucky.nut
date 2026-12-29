@@ -87,6 +87,10 @@ test("luck saves from a quarter of deaths and says so", function (t) {
             bro.getSkills().add(::new("scripts/skills/traits/" + trait + "_trait"));
         return bro;
     });
+    // The battle hangs if the one whose turn it is dies before others
+    local first = t.roster()[0];
+    first.getBaseProperties().Initiative += 5000; // Some start with +1000
+    first.getSkills().update();
     t.state.got <- [];
     t.state.expected <- [];
     yield t.battle({entities = ::Tales.thugs(1), player = ::Tales.scripted([function (t) {
