@@ -7,6 +7,7 @@ The core principles:
 - Play, don't micro
 - Show, don't tell
 - Let them live
+- Looks and feels nice
 
 Concrete ideas are in [ideas.md](ideas.md).
 
@@ -58,6 +59,11 @@ interact with them, have relations and compete.
 
 **More to see and do:** a wider arena, new races with their own perks and racial traits, new beasts,
 more to do in towns.
+
+
+## Looks and feels nice
+
+Nice graphics, media, UI and UX matter. We put effort into making things feel right and work smooth. Even simple button presses should be satisfying. See UI principles for some details.
 
 
 ## How we do it
