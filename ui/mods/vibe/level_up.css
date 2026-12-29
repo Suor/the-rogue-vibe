@@ -146,12 +146,18 @@
     height: 1.7rem;
     opacity: 0.4;
 }
+/* Its picture has less empty space around than the arrows, so it would stick out of the face */
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker img.neglect
+{
+    height: 1.4rem;
+    margin: 0.15rem;
+}
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker img.favor
 {
     left: auto;
     right: 0.9rem;
 }
-/* Icons go with the surface */
+/* Icons go with the surface, skewed more than it is: too small to show less */
 .character-screen .ui-control.popup-dialog.vibe-favor-popup
     .vibe-rocker[data-tilt="left"] img.favor,
 .character-screen .ui-control.popup-dialog.vibe-favor-popup
@@ -179,6 +185,22 @@
     .vibe-rocker[data-tilt="right"] img.favor
 {
     top: 1.2rem;
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-tilt="left"] img
+{
+    -webkit-transform: skewY(-10deg);
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-tilt="left_half"] img
+{
+    -webkit-transform: skewY(-4.5deg);
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-tilt="right_half"] img
+{
+    -webkit-transform: skewY(4.5deg);
+}
+.character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-tilt="right"] img
+{
+    -webkit-transform: skewY(10deg);
 }
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker .side:hover img,
 .character-screen .ui-control.popup-dialog.vibe-favor-popup .vibe-rocker[data-sign="-"] img.neglect,
