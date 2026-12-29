@@ -209,6 +209,15 @@
     var ATTRIBUTES = ['Hitpoints', 'Bravery', 'Fatigue', 'Initiative',
                       'MeleeSkill', 'RangeSkill', 'MeleeDefense', 'RangeDefense'];
     var Stats = CharacterScreenStatsModule.prototype;
+    // The same order as in inclinations, all the rest goes after
+    var createStats = Stats.createDIV;
+    Stats.createDIV = function (_parentDiv) {
+        createStats.call(this, _parentDiv);
+        var rows = this.mLeftStatsRows;
+        [rows.Initiative, rows.Fatigue, rows.Bravery, rows.Hitpoints].forEach(function (row) {
+            row.Row.parent().prepend(row.Row);
+        });
+    };
     Stats.markVibeFavor = function () {
         var brother = this.mDataSource.getSelectedBrother();
         // Ultra Bros moves attributes between the columns

@@ -382,6 +382,19 @@ test("a rocker clacks when pushed, softer when levelled, not under the mouse", f
     favorButton(t, "Cancel");
 });
 
+test("attributes go first on the character screen, as in inclinations", function (t) {
+    open(t, 1, 0, "00000000");
+    yield t.until(isOpen, 300, "the screen is open");
+    t.eq(t.js("$('.stats-module .stats-column').get().map(function (column) {"
+        + " return $(column).find('.stats-row').get().map(function (row) {"
+        + "  return $(row).find('img:first').attr('src').split('/').pop() }) })"),
+        [["health.png", "bravery.png", "fatigue.png", "initiative.png",
+          "armor_head.png", "armor_body.png", "action_points.png", "morale.png"],
+         ["melee_skill.png", "ranged_skill.png", "melee_defense.png", "ranged_defense.png",
+          "regular_damage.png", "armor_damage.png", "chance_to_hit_head.png", "vision.png"]]);
+    ::World.State.m.CharacterScreen.hide();
+});
+
 test("inclinations are marked for the bro shown only", function (t) {
     open(t, 1, 0, "-000000+");
     yield t.until(isOpen, 300, "the screen is open");
