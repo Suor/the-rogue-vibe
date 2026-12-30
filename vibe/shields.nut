@@ -98,3 +98,53 @@ mod.hook("scripts/skills/actives/rf_hook_shield_skill", function (q) {
         removeSelf();
     }
 });
+
+// A blocked hit wears the shield by the weapon. The idea and numbers are of Passive Shield Damage
+// https://www.nexusmods.com/battlebrothers/mods/746
+local HEAVY_SHOOTERS = ["weapon.heavy_crossbow" "weapon.named_crossbow" "weapon.goblin_crossbow"
+                        "weapon.composite_bow"];
+
+// Shield Expert halves it later, in applyShieldDamage()
+local function getWear(_user, _skill) {
+    local weapon = _user.getItems().getItemAtSlot(::Const.ItemSlot.Mainhand);
+    if (weapon == null) return 2;
+    if (weapon.isItemType(::Const.Items.ItemType.RangedWeapon))
+        return HEAVY_SHOOTERS.find(weapon.getID()) != null ? 2 : 1;
+    if (!weapon.isItemType(::Const.Items.ItemType.MeleeWeapon)) return 2;
+
+    // The base cost, a perk making a skill cheaper doesn't make it lighter
+    local wear = _skill.getBaseValue("ActionPointCost") > 4 ? 4 : 2;
+    return weapon.isWeaponType(::Const.Items.WeaponType.Axe)
+        && _user.getCurrentProperties().IsSpecializedInAxes ? wear * 3 / 2 : wear;
+}
+
+// Replaces the original as it logs 1 damage always
+mod.hook("scripts/skills/skill", function (q) {
+    q.onShieldHit = @() function (_info) {
+        local shield = _info.Shield, user = _info.User, target = _info.TargetEntity;
+        local sounds = _info.Skill.m.SoundOnHitShield;
+        if (sounds.len() != 0)
+            ::Sound.play(sounds[::Math.rand(0, sounds.len() - 1)],
+                ::Const.Sound.Volume.Skill * m.SoundVolume, user.getPos());
+
+        local before = shield.getCondition();
+        shield.applyShieldDamage(getWear(user, _info.Skill), sounds.len() == 0);
+        local worn = before - shield.getCondition(), isDestroyed = shield.getCondition() == 0;
+
+        if (!user.isHiddenToPlayer()) {
+            local who = ::Const.UI.getColorizedEntityName(user);
+            local whose = ::Const.UI.getColorizedEntityName(target);
+            if (isDestroyed)
+                ::Tactical.EventLog.logEx(who + " has destroyed " + whose + "'s shield");
+            else ::Tactical.EventLog.logEx(
+                who + " has hit " + whose + "'s shield for " + worn + " damage");
+        }
+        if (!isDestroyed && !::Tactical.getNavigator().isTravelling(target))
+            ::Tactical.getShaker().shake(target, user.getTile(), 2,
+                ::Const.Combat.ShakeEffectSplitShieldColor,
+                ::Const.Combat.ShakeEffectSplitShieldHighlight,
+                ::Const.Combat.ShakeEffectSplitShieldFactor, 1.0, ["shield_icon"], 1.0);
+
+        target.getItems().onShieldHit(user, this);
+    }
+});

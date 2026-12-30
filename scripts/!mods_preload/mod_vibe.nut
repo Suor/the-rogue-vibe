@@ -7,6 +7,8 @@ local mod = def.mh <- ::Hooks.register(def.ID, def.Version, def.Name);
 mod.require("stdlib >= 2.7", "mod_reforged >= 0.9.0", "mod_random_perk >= 0.6.0");
 // It undoes Reforged's shields too, Shield Expert would halve the damage twice
 mod.conflictWith("mod_fix_reforged");
+// Its part is in Vibe
+mod.conflictWith("graven_passive_shield_damage_bonus");
 
 mod.queue("<mod_reforged", function () {
     ::include("vibe/vanilla");

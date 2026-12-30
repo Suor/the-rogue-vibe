@@ -232,6 +232,11 @@ local pairs = [
         en = "<n:val_tag> Resolve for the company colors"
         ru = "<n> к решимости за цвета отряда"
     }
+    {
+        mode = "pattern"
+        en = "<user:str_tag> has destroyed <target:str_tag>'s shield"
+        ru = "<user> уничтожает [color=#333333]щит[/color] <target>"
+    }
     // FILE: vibe/survival.nut
     // en = "Indomitable"
     {

@@ -33,6 +33,17 @@ test("ru: a shield in the company colors", function (t) {
     t.eq(strip(line.text), "+5 к решимости за цвета отряда");
 });
 
+test("ru: a hit on a shield in the combat log", function (t) {
+    local who = "[color=#1e468f]Саид[/color]", whose = "[color=#8f1e1e]Разбойник[/color]";
+    t.eq([
+        who + " has hit " + whose + "'s shield for 4 damage"
+        who + " has destroyed " + whose + "'s shield"
+    ].map(@(s) strip(::Rosetta._(s))), [
+        "Саид нанёс щиту Разбойник 4 урона"
+        "Саид уничтожает щит Разбойник"
+    ]);
+});
+
 test("ru: polearm adjacency doesn't mention reach", function (t) {
     local bro = t.roster()[0];
     ::Tales.equip(bro, "scripts/items/weapons/billhook");
