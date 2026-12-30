@@ -1,4 +1,4 @@
-// The last step of a new campaign: how to play it
+// A step of a new campaign: how to play it
 (function () {
     var Menu = NewCampaignMenuModule.prototype;
 
@@ -51,32 +51,24 @@
     Menu.showVibePanel = function () {
         this.resetPanels();
         this.mVibePanel.addClass('display-block').removeClass('display-none');
-        this.mStartButton.changeButtonText(this.mVibeStart);
         this.updateVibeOath();
     };
 
     var resetPanels = Menu.resetPanels;
     Menu.resetPanels = function () {
         resetPanels.call(this);
-        this.mVibeNext = this.mStartButton.text();
         this.mVibePanel.addClass('display-none').removeClass('display-block');
-    };
-    var showDifficulty = Menu.showDifficultySelectionPanel;
-    Menu.showDifficultySelectionPanel = function () {
-        showDifficulty.call(this);
-        // The game's own words, translated or not
-        this.mVibeStart = this.mStartButton.text();
-        this.mStartButton.changeButtonText(this.mVibeNext);
     };
     var next = Menu.footerStartAction;
     Menu.footerStartAction = function () {
-        if (this.mVibePanel.hasClass('display-block')) this.notifyBackendStartButtonPressed();
-        else if (this.mDifficultySelectionPanel.hasClass('display-block')) this.showVibePanel();
+        if (this.mVibePanel.hasClass('display-block')) this.showDifficultySelectionPanel();
+        else if (this.mCompanyCrisisSelectionPanel.hasClass('display-block')) this.showVibePanel();
         else next.call(this);
     };
     var previous = Menu.footerCancelAction;
     Menu.footerCancelAction = function () {
-        if (this.mVibePanel.hasClass('display-block')) this.showDifficultySelectionPanel();
+        if (this.mVibePanel.hasClass('display-block')) this.showCompanyCrisisSelectionPanel();
+        else if (this.mDifficultySelectionPanel.hasClass('display-block')) this.showVibePanel();
         else previous.call(this);
     };
 
