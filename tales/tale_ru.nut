@@ -70,8 +70,8 @@ test("ru: the level up, its key and the locked setting of Random Perk", function
     t.eq(::RandomPerk.Mod.ModSettings.getSetting("choices").isLocked(), true);
 });
 
-test("ru: Resilient and Nine Lives", function (t) {
-    foreach (id in ["hold_out" "nine_lives"]) {
+test("ru: Resilient, Nine Lives and Indomitable", function (t) {
+    foreach (id in ["hold_out" "nine_lives" "indomitable"]) {
         local text = strip(::Const.Perks.findById("perk." + id).Tooltip);
         t.probe(id, text);
         t.eq([id, hasLatin(split(text, "\n").top())], [id, false], text);

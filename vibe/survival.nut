@@ -1,5 +1,6 @@
-// Resilient resists effects, Nine Lives gives a better chance to survive being struck down.
-// Ideas and numbers are of Tweaks and Fixes: tnf_resistFXResilient, tnf_survivorNineLives
+// Resilient resists effects, Nine Lives gives a better chance to survive being struck down,
+// nobody swallows or drags an indomitable one. Ideas and numbers are of Tweaks and Fixes:
+// tnf_resistFXResilient, tnf_survivorNineLives, tnf_noSwallowIndomitable
 local mod = ::Vibe.mh;
 local _ = "Rosetta" in getroottable() ? ::Rosetta._ : @(s) s;
 
@@ -10,6 +11,7 @@ local SURVIVE = 61;
 // The original mod, if still installed, does its part itself
 local hasResist = !::Hooks.hasMod("tnf_resistFXResilient");
 local hasSurvive = !::Hooks.hasMod("tnf_survivorNineLives");
+local hasHold = !::Hooks.hasMod("tnf_noSwallowIndomitable");
 
 // By faction, as autopilot takes control from the player
 local function resists(_actor) {
@@ -86,6 +88,34 @@ if (hasSurvive) mod.hook("scripts/skills/perks/perk_nine_lives", function (q) {
     }
 });
 
+if (hasHold) {
+    mod.hook("scripts/skills/actives/swallow_whole_skill", function (q) {
+        q.onVerifyTarget = @(__original) @(_originTile, _targetTile)
+            __original(_originTile, _targetTile) && !_targetTile.getEntity()
+                .getCurrentProperties().IsImmuneToKnockBackAndGrab;
+    });
+    // Indomitable ends as the turn starts, its immunity is still here
+    mod.hook("scripts/skills/actives/kraken_move_ensnared_skill", function (q) {
+        q.onTurnStart = @(__original) function () {
+            __original();
+            local props = getContainer().getActor().getCurrentProperties();
+            if (props.IsImmuneToKnockBackAndGrab) m.IsSpent = true;
+        }
+    });
+    foreach (script in ["actives/indomitable" "effects/indomitable_effect"]) {
+        mod.hook("scripts/skills/" + script, function (q) {
+            q.getTooltip = @(__original) function () {
+                local tooltip = __original();
+                tooltip.push({
+                    id = 6, type = "text", icon = "ui/icons/special.png"
+                    text = "Immune to being swallowed whole or dragged by a Kraken"
+                });
+                return tooltip;
+            }
+        });
+    }
+}
+
 // To the texts of vanilla a paragraph is added, to a list of effects one more
 local function addToPerk(_id, _key, _plain, _linked) {
     local perk = ::Const.Perks.LookupMap[_id], text = strip(perk.Tooltip);
@@ -109,4 +139,7 @@ local function addToPerk(_id, _key, _plain, _linked) {
         "When struck down, the chance to survive with a "
         + "[permanent injury|Concept.InjuryPermanent] is at least " + good(SURVIVE)
         + ", unless killed by a fatality.");
+    if (hasHold) addToPerk("perk.indomitable", "Indomitable",
+        "Also grants immunity to being swallowed whole or dragged by a Kraken.",
+        "Also grants immunity to being swallowed whole or dragged by a Kraken.");
 }

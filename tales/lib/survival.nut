@@ -86,4 +86,40 @@
               chance([lives "traits/arena_veteran_trait"]), chance([lives], 0.0)],
             [33, 61, 89, 61, 0]);
     });
+
+    test("an indomitable one is neither swallowed nor dragged", function (t) {
+        ::Tales.toughen();
+        t.state.got <- [];
+        yield t.battle({entities = ::Tales.thugs(1), player = ::Tales.scripted([function (t) {
+            local bro = t.roster()[0], skills = bro.getSkills(), got = t.state.got;
+            local thug = ::Tales.hostiles()[0];
+            local swallow = ::new("scripts/skills/actives/swallow_whole_skill");
+            local drag = ::new("scripts/skills/actives/kraken_move_ensnared_skill");
+            thug.getSkills().add(swallow);
+            skills.add(drag);
+            local ask = @() got.push([swallow.onVerifyTarget(thug.getTile(), bro.getTile()),
+                                      drag.isUsable(), skills.hasSkill("effects.indomitable")]);
+            ask();
+            skills.add(::new("scripts/skills/effects/indomitable_effect"));
+            skills.update();
+            ask();
+            skills.onTurnStart();
+            ask();
+            skills.onTurnStart();
+            ask();
+            skills.removeByID("actives.kraken_move_ensnared");
+        }], @() null)});
+        t.eq(t.state.got, [[true, true, false], [false, true, true], [true, false, false],
+                           [true, true, false]]);
+        foreach (script in ["actives/indomitable" "effects/indomitable_effect"]) {
+            local skill = ::new("scripts/skills/" + script);
+            t.roster()[0].getSkills().add(skill);
+            local texts = skill.getTooltip().map(@(line) "text" in line ? line.text : "");
+            t.eq(texts.filter(@(_, text) text.find("swallowed whole") != null).len(), 1);
+            skill.removeSelf();
+        }
+        local text = ::Const.Perks.LookupMap["perk.indomitable"].Tooltip;
+        local line = "Also grants immunity to being swallowed whole or dragged by a Kraken.";
+        t.eq(text.slice(-line.len()), line);
+    });
 }

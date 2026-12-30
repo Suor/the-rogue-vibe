@@ -206,6 +206,15 @@ local pairs = [
         ru = "<n> к решимости за цвета отряда"
     }
     // FILE: vibe/survival.nut
+    // en = "Indomitable"
+    {
+        en = "Immune to being swallowed whole or dragged by a Kraken"
+        ru = "Невозможно проглотить или утащить щупальцем кракена"
+    }
+    {
+        en = "Also grants immunity to being swallowed whole or dragged by a Kraken."
+        ru = "К тому же персонажа нельзя проглотить или утащить щупальцем кракена."
+    }
     // en = "acid"
     // en = "bleeding"
     // en = "chilled"
