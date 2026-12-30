@@ -28,6 +28,10 @@
                 .appendTo(row);
         };
 
+        this.mVibeRogueLevelUp = createCheckbox(row, 'cb-vibe-rogue-level-up', 'Rogue Level Up',
+            true);
+        describe('A level up is a choice of cards, each a perk and attributes.'
+            + ' Veteran level +1, both perks and attributes.');
         this.mVibeAutoBattle = createCheckbox(row, 'cb-vibe-auto-battle', 'Auto-Battle', true);
         describe('Let your men fight on their own, use Autopilot for that. There are 4 more'
             + ' of them in the company and in battle. Veteran level +3, both perks'
@@ -35,10 +39,6 @@
         this.mVibeOath = createCheckbox(row, 'cb-vibe-oath',
             'I take an oath to not micro my men', false);
         this.mVibeOath.closest('.control').addClass('vibe-oath');
-        this.mVibeRogueLevelUp = createCheckbox(row, 'cb-vibe-rogue-level-up', 'Rogue Level Up',
-            true);
-        describe('A level up is a choice of cards, each a perk and attributes.'
-            + ' Veteran level +1, both perks and attributes.');
 
         this.mVibeAutoBattle.add(this.mVibeOath).on('ifChanged', function () {
             self.updateVibeOath();
