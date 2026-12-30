@@ -168,6 +168,21 @@ local pairs = [
         ru = "Если персонаж с одноручным оружием ближнего боя заканчивает передвижение рядом с [окружённым|Concept.Surrounding] врагом, следующая атака по этому врагу наносит на <dmg> больше урона и <direct> урона, игнорирующего броню. Бонус пропадает при любом действии, кроме атаки."
     }
     {
+        en = "One King to rule them all!"
+        ru = "Один владыка, дабы всех воедино созвать!"
+    }
+    {
+        en = "Piercing Attack with Spear"
+        ru = "Колющая атака с копьём"
+    }
+    {
+        // "Attacks have a chance equal to your current [Melee Skill|Concept.MeleeSkill] minus "
+        // + positive("50") + " to target the body part with the lower armor."
+        mode = "pattern"
+        en = "Attacks have a chance equal to your current [Melee Skill|Concept.MeleeSkill] minus <n:val_tag> to target the body part with the lower armor."
+        ru = "Шанс удара попасть в менее защищённую бронёй часть тела равен текущему [навыку ближнего боя|Concept.MeleeSkill] персонажа минус <n>."
+    }
+    {
         en = "Learn the ancient art of fighting in a formation."
         ru = "Научитесь древнему искусству боя в строю."
     }
@@ -222,6 +237,11 @@ local pairs = [
     {
         en = "A blow stopped by a shield counts as a hit."
         ru = "Удар, принятый на щит, считается попаданием."
+    }
+    {
+        mode = "pattern"
+        en = "Spear attacks have <n:val_tag> chance to hit."
+        ru = "Удары копьём получают <n> к шансу попасть."
     }
     // FILE: vibe/reach.nut
     {
