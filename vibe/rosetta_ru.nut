@@ -62,6 +62,23 @@ local pairs = [
         en = "Lucky! <name:str> found this"
         ru = "Повезло! Нашёл <name>"
     }
+    // FILE: vibe/marksmen.nut
+    {
+        // text = ::std.Text.positive("+1%") + " chance to hit per tile of distance"
+        mode = "pattern"
+        en = "<n:val_tag> chance to hit per tile of distance"
+        ru = "<n> к шансу попасть за каждую клетку расстояния"
+    }
+    {
+        // text = ::std.Text.positive("17%") + " less likely to hit an obstacle in the way"
+        mode = "pattern"
+        en = "<n:val_tag> less likely to hit an obstacle in the way"
+        ru = "На <n> реже попадает в преграду на пути к цели"
+    }
+    {
+        en = "Halves the nighttime penalties to ranged attacks and Ranged Defense"
+        ru = "Вдвое меньше ночные штрафы к стрельбе и защите от неё"
+    }
     // FILE: vibe/perk_texts.nut
     {
         en = "Master combat with axes and disable enemy armaments."

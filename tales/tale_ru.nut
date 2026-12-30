@@ -79,3 +79,12 @@ test("ru: Resilient, Nine Lives and Indomitable", function (t) {
     t.eq(::Rosetta._("[color=#1e468f]Саид[/color] resisted the effect!"),
         "[color=#1e468f]Саид[/color] сопротивляется эффекту!");
 });
+
+test("ru: Eagle Eyes and Night Owl", function (t) {
+    foreach (name in ["eagle_eyes" "night_owl"]) {
+        local lines = ::Rosetta.translateTooltip(::new("scripts/skills/traits/" + name + "_trait")
+            .getTooltip()).map(@(line) strip(line.text));
+        t.probe(name, lines);
+        t.eq(lines.filter(@(_, text) hasLatin(text)), []);
+    }
+});

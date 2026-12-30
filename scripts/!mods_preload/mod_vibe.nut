@@ -25,10 +25,11 @@ mod.queue(">mod_reforged", ">mod_rosetta", function () {
 mod.queue(">mod_reforged", "<mod_hardened", function () {
     ::include("vibe/roster");
 });
-// Hardened sets the weights of contracts, ours go on top
+// Hardened sets the weights of contracts and the price of a throwing spear, ours go on top
 mod.queue(">mod_reforged", ">mod_hardened", function () {
     def.msu <- ::MSU.Class.Mod(def.ID, def.Version, def.Name);
     ::include("vibe/variety");
+    ::include("vibe/marksmen");
 });
 mod.queue(">mod_random_perk", ">mod_hardened", ">mod_rosetta", function () {
     ::include("vibe/level_up");
