@@ -205,6 +205,44 @@ local pairs = [
         en = "<n:val_tag> Resolve for the company colors"
         ru = "<n> к решимости за цвета отряда"
     }
+    // FILE: vibe/survival.nut
+    // en = "acid"
+    // en = "bleeding"
+    // en = "chilled"
+    // en = "dazed"
+    // en = "disarmed"
+    // en = "distracted"
+    // en = "horrified"
+    // en = "overwhelmed"
+    // en = "shellshocked"
+    // en = "sleeping"
+    // en = "staggered"
+    // en = "stunned"
+    {
+        mode = "pattern"
+        en = "<actor:str_tag> resisted the effect!"
+        ru = "<actor> сопротивляется эффекту!"
+    }
+    {
+        mode = "pattern"
+        en = "Gives a <n:val_tag> chance to resist a negative status effect altogether, including being netted, webbed or rooted."
+        ru = "Даёт <n> шанс полностью избежать отрицательного эффекта, в том числе сети, паутины и корней."
+    }
+    {
+        mode = "pattern"
+        en = "Have a <n:val_tag> chance to resist a negative [status effect|Concept.StatusEffect] altogether, including [$ $|Skill+net_effect], [$ $|Skill+web_effect] and [$ $|Skill+rooted_effect]."
+        ru = "Шанс <n> полностью избежать отрицательного [эффекта|Concept.StatusEffect], в том числе [сети|Skill+net_effect], [паутины|Skill+web_effect] и [корней|Skill+rooted_effect]."
+    }
+    {
+        mode = "pattern"
+        en = "When struck down, the chance to survive with a permanent injury is at least <n:val_tag>, unless killed by a fatality."
+        ru = "Если персонаж повержен, шанс выжить с увечьем не ниже <n>, кроме случаев жестокого добивания."
+    }
+    {
+        mode = "pattern"
+        en = "When struck down, the chance to survive with a [permanent injury|Concept.InjuryPermanent] is at least <n:val_tag>, unless killed by a fatality."
+        ru = "Если персонаж повержен, шанс выжить с [увечьем|Concept.InjuryPermanent] не ниже <n>, кроме случаев жестокого добивания."
+    }
     // FILE: vibe/vanilla.nut
     // en = "Condition"
     // en = "create"

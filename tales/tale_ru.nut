@@ -69,3 +69,13 @@ test("ru: the level up, its key and the locked setting of Random Perk", function
         + "[color=#8f1e1e]Заблокировано[/color]\nThe Rogue Vibe решает по чертам бойца");
     t.eq(::RandomPerk.Mod.ModSettings.getSetting("choices").isLocked(), true);
 });
+
+test("ru: Resilient and Nine Lives", function (t) {
+    foreach (id in ["hold_out" "nine_lives"]) {
+        local text = strip(::Const.Perks.findById("perk." + id).Tooltip);
+        t.probe(id, text);
+        t.eq([id, hasLatin(split(text, "\n").top())], [id, false], text);
+    }
+    t.eq(::Rosetta._("[color=#1e468f]Саид[/color] resisted the effect!"),
+        "[color=#1e468f]Саид[/color] сопротивляется эффекту!");
+});

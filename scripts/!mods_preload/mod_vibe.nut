@@ -16,6 +16,7 @@ mod.queue(">mod_reforged", ">mod_rosetta", function () {
     ::include("vibe/reach");
     ::include("vibe/shields");
     ::include("vibe/gladiators");
+    ::include("vibe/survival");
     ::Hooks.registerLateJS("ui/mods/vibe/reach.js");
     ::Hooks.registerLateJS("ui/mods/vibe/character_screen.js");
     ::Hooks.registerCSS("ui/mods/vibe/character_screen.css");
@@ -59,4 +60,5 @@ mod.queue(">mod_reforged", function () {
 }, ::Hooks.QueueBucket.AfterHooks);
 mod.queue(">mod_reforged", function () {
     ::include("vibe/perk_texts");
+    ::Vibe.describeSurvival();
 }, ::Hooks.QueueBucket.FirstWorldInit);
