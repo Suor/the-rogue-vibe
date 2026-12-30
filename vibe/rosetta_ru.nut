@@ -304,8 +304,8 @@ local pairs = [
         ru = "Автобой"
     }
     {
-        en = "Let your men fight on their own, use Autopilot for that. There are 4 more of them in the company and in battle, and perks come for 3 more levels."
-        ru = "Бойцы сражаются сами, для этого нужен Autopilot. В отряде и в бою их на 4 больше, а навыки дают на 3 уровня дольше."
+        en = "Let your men fight on their own, use Autopilot for that. There are 4 more of them in the company and in battle. Veteran level +3, both perks and attributes."
+        ru = "Бойцы сражаются сами, для этого нужен Autopilot. В отряде и в бою их на 4 больше. Ветеранский уровень +3, и для навыков, и для характеристик."
     }
     {
         en = "I take an oath to not micro my men"
@@ -316,7 +316,7 @@ local pairs = [
         ru = "Новый уровень на картах"
     }
     {
-        en = "A level up is a choice of cards, each a perk and attributes. Perks come for 1 more level."
-        ru = "За уровень выбираешь одну из карт, на каждой навык и характеристики. Навыки дают на уровень дольше."
+        en = "A level up is a choice of cards, each a perk and attributes. Veteran level +1, both perks and attributes."
+        ru = "За уровень выбираешь одну из карт, на каждой навык и характеристики. Ветеранский уровень +1, и для навыков, и для характеристик."
     }
 ]);
