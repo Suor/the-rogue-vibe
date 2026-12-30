@@ -31,3 +31,30 @@ test("Vibe's defaults changed at a campaign start or later stay in it", function
     yield t.load("later");
     t.eq(values(), [0 2]);
 });
+
+local talents = @(_id) ::BroStudio.Mod.ModSettings.getSetting("talents" + _id);
+local got = @() [talents("Max").getValue(), talents("Chance").getValue()];
+local start = function (_auto) {
+    ::Tales.Campaign.vibe <- {AutoBattle = _auto, RogueLevelUp = true};
+}
+
+test("more talents go with auto-battle, the player's own numbers stay", function (t) {
+    start(false);
+    yield t.newCampaign();
+    t.eq(got(), [3 50], "manual");
+    t.save("manual");
+    start(true);
+    yield t.newCampaign();
+    t.eq(got(), [4 60], "auto");
+    t.save("auto");
+    yield t.load("manual");
+    t.eq(got(), [3 50], "manual loaded");
+    yield t.load("auto");
+    t.eq(got(), [4 60], "auto loaded");
+
+    talents("Max").set(6, false, false);
+    start(false);
+    yield t.newCampaign();
+    delete ::Tales.Campaign.vibe;
+    t.eq(got(), [6 60], "the player's own");
+});

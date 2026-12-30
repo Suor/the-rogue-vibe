@@ -20,6 +20,7 @@ mod.queue(">mod_reforged", ">mod_rosetta", function () {
     ::include("vibe/shields");
     ::include("vibe/gladiators");
     ::include("vibe/survival");
+    if (!::Hooks.hasMod("mod_bro_studio")) ::include("vibe/recruits");
     ::Hooks.registerJS("ui/mods/vibe/new_campaign.js");
     ::Hooks.registerCSS("ui/mods/vibe/new_campaign.css");
     ::Hooks.registerLateJS("ui/mods/vibe/reach.js");

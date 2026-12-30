@@ -21,6 +21,7 @@ local function lockSettings() {
     Modes.AutoBattle = _autoBattle;
     Modes.RogueLevelUp = _rogueLevelUp;
     ::Const.XP.MaxLevelWithPerkpoints = 11 + (_autoBattle ? 3 : 0) + (_rogueLevelUp ? 1 : 0);
+    setTalents();
     lockSettings();
 }
 
