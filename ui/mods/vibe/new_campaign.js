@@ -39,6 +39,7 @@
         this.mVibeOath = createCheckbox(row, 'cb-vibe-oath',
             'I take an oath to not micro my men', false);
         this.mVibeOath.closest('.control').addClass('vibe-oath');
+        describe('The higher the veteran level, the quicker your men level up.');
 
         this.mVibeAutoBattle.add(this.mVibeOath).on('ifChanged', function () {
             self.updateVibeOath();

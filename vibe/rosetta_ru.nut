@@ -312,6 +312,10 @@ local pairs = [
         ru = "Клянусь не управлять каждым бойцом"
     }
     {
+        en = "The higher the veteran level, the quicker your men level up."
+        ru = "Чем выше ветеранский уровень, тем быстрее бойцы получают уровни."
+    }
+    {
         en = "Rogue Level Up"
         ru = "Новый уровень на картах"
     }
