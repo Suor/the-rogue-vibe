@@ -1,7 +1,7 @@
 local def = ::Vibe <- {
     ID = "mod_vibe"
     Name = "The Rogue Vibe"
-    Version = "0.1.0"
+    Version = "0.0.1"
 }
 local mod = def.mh <- ::Hooks.register(def.ID, def.Version, def.Name);
 mod.require("stdlib >= 2.7", "mod_reforged >= 0.9.0", "mod_random_perk >= 0.6.0");
