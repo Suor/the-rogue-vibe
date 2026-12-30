@@ -1,0 +1,23 @@
+.new-campaign-menu-module > .dialog .content .vibe-modes .column
+{
+    width: 100%;
+}
+.new-campaign-menu-module > .dialog .content .vibe-modes .row
+{
+    width: 76.0rem;
+}
+/* Starts where the label does, close to it */
+.new-campaign-menu-module > .dialog .content .vibe-modes .description
+{
+    clear: left;
+    margin: 0 4.0rem 2.0rem 4.4rem;
+}
+.new-campaign-menu-module > .dialog .content .vibe-modes .control
+{
+    margin-bottom: 0.8rem;
+}
+.new-campaign-menu-module > .dialog .content .vibe-modes .vibe-oath
+{
+    margin-left: 4.4rem;
+    margin-bottom: 3.0rem;
+}

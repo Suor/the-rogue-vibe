@@ -1,9 +1,15 @@
 // Level up is a choice of cards, each a perk and attributes to raise, made on top of Random Perk
 (function () {
-    var FAVORED = 6, NEGLECTED = 1 / 9, VETERAN_LEVEL = 15;
+    var FAVORED = 6, NEGLECTED = 1 / 9;
 
     var Perks = CharacterScreenPerksModule.prototype;
     var Header = CharacterScreenLeftPanelHeaderModule.prototype;
+
+    // Otherwise level ups and Random Perk are left as they are
+    function isRogue(_module) {
+        var brother = _module.mDataSource.getSelectedBrother();
+        return !!brother && brother.vibe.RogueLevelUp;
+    }
 
     // Other mods change it, Bro Studio does it each time the screen is shown
     function upsCount() { return Constants.Game.MAX_STATS_INCREASE_COUNT; }
@@ -92,7 +98,7 @@
     var weightOf = Perks.getRandomPerkWeight;
     Perks.getRandomPerkWeight = function (_perk) {
         var brother = this.mDataSource.getSelectedBrother(), favor = brother.vibe.Favor;
-        if (!favor || !MSU.getSettingValue(RandomPerk.ID, 'special'))
+        if (!isRogue(this) || !favor || !MSU.getSettingValue(RandomPerk.ID, 'special'))
             return weightOf.call(this, _perk);
         var state = RandomPerk.state(brother);
         state.Style = styleOf(favor, state.Style);
@@ -107,19 +113,27 @@
         return favorOf(_perk, _taken) + (inclined > 0 ? 1 : 0);
     };
 
-    RandomPerk.choices = function (_brother) { return _brother.vibe.Choices; };
+    var choicesOf = RandomPerk.choices;
+    RandomPerk.choices = function (_brother) {
+        return _brother.vibe.RogueLevelUp ? _brother.vibe.Choices : choicesOf(_brother);
+    };
 
     // Perks are chosen by cards only
-    Perks.isRandomPerkCandidate = Perks.isPerkUnlockable;
-    Perks.isPerkUnlockable = function () { return false; };
+    var isUnlockable = Perks.isRandomPerkCandidate = Perks.isPerkUnlockable;
+    Perks.isPerkUnlockable = function (_perk) {
+        return !isRogue(this) && isUnlockable.call(this, _perk);
+    };
 
+    var canRoll = Perks.canRollRandomPerk;
     Perks.canRollRandomPerk = function () {
+        if (!isRogue(this)) return canRoll.call(this);
         return this.mDataSource.isInStashMode()
             && (rollsOf(this) !== null || this.getRandomPerkCandidates().length > 0);
     };
 
     var roll = Perks.rollRandomPerk;
     Perks.rollRandomPerk = function (_noCards) {
+        if (!isRogue(this)) return roll.call(this, _noCards);
         if (this.mRandomPerkRoll || !this.canRollRandomPerk()) return;
         if (!this.isVisible()) this.mParent.mHeaderModule.mSwitchToPerksButton.click();
 
@@ -133,7 +147,10 @@
     };
 
     var showCards = Perks.showRandomPerkCards;
+    var usualTitle = RandomPerk.Title;
     Perks.showRandomPerkCards = function (_cards, _instant) {
+        RandomPerk.Title = usualTitle;
+        if (!isRogue(this)) return showCards.call(this, _cards, _instant);
         var brother = this.mDataSource.getSelectedBrother(), vibe = brother.vibe;
         var rolls = rollsOf(this), header = headerOf(this);
         // Fewer perks left than cards
@@ -305,7 +322,8 @@
         var self = this;
         this.mVibeOnKey = function (_event) {
             if (!MSU.Keybinds.isKeybindPressed('mod_vibe', 'level_up', _event)) return;
-            if (!self.mContainer.is(':visible') || $('.popup-dialog').length > 0) return;
+            if (!isRogue(self) || !self.mContainer.is(':visible')) return;
+            if ($('.popup-dialog').length > 0) return;
             self.rollRandomPerk();
         };
         $(document).on('keyup', this.mVibeOnKey);
@@ -321,7 +339,9 @@
         createHeader.call(this, _parentDiv);
         var self = this;
         [this.mLevelContainer, this.mXPProgressbar].forEach(function (control) {
+            var usual = $._data(control[0], 'events').click[0].handler;
             control.off('click').click(function () {
+                if (!isRogue(self)) return usual.apply(this, arguments);
                 if (!$(this).hasClass('is-clickable')) return;
                 self.mParent.mParent.mRightPanelModule.mPerksModule.rollRandomPerk();
             });
@@ -331,6 +351,7 @@
     var setXP = Header.setXP;
     Header.setXP = function (_xp, _xpMax, _level, _hasLevelUp) {
         setXP.call(this, _xp, _xpMax, _level, _hasLevelUp);
-        this.mXPProgressbar.toggleClass('xp-paragon', _level >= VETERAN_LEVEL);
+        this.mXPProgressbar.toggleClass('xp-paragon',
+            _level >= this.mDataSource.getSelectedBrother().vibe.LastPerkLevel);
     };
 })();

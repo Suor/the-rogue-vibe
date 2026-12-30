@@ -1,11 +1,10 @@
 local mod = ::Vibe.mh;
 local _ = "Rosetta" in getroottable() ? ::Rosetta._ : @(s) s;
 
-::Const.XP.MaxLevelWithPerkpoints = 15;
 // Experience past the end of the table is lost, Hardened's one ends with level 11
 ::Reforged.expandLevelXP(33);
-// Level 15 takes 2.5 times the experience of 11, the last one with a perk usually
-local XP_MULT = 2;
+// Level 15 takes 2.5 times the experience of 11, the last one with a perk usually, and 12 1.3
+local getXPMult = @() 1 + (::Const.XP.MaxLevelWithPerkpoints - 11) * 0.25;
 
 // Cards to choose from, changed by skills
 local CHOICES = 3, MAX_CHOICES = 4;
@@ -62,6 +61,8 @@ mod.hook("scripts/ui/global/data_helper", function (q) {
         if (_entity == null) return ret;
         local flags = _entity.getFlags();
         ret.vibe <- {
+            RogueLevelUp = ::Vibe.Modes.RogueLevelUp
+            LastPerkLevel = ::Const.XP.MaxLevelWithPerkpoints
             Choices = getChoices(_entity)
             Favor = flags.has(FAVOR) ? flags.get(FAVOR) : ""
             Draft = flags.has(DRAFT) ? flags.get(DRAFT) : ""
@@ -88,22 +89,22 @@ mod.hook("scripts/ui/screens/character/character_screen", function (q) {
     }
 });
 
-// Levels come faster, so 15 costs and scares enemies as 11 did
+// Levels come faster, so the last one with a perk costs and scares enemies as 11 did
 local function getOldLevel(_level) {
     local last = ::Const.XP.MaxLevelWithPerkpoints;
     return _level > last ? _level - last + 11 : 1 + (_level - 1) * 10.0 / (last - 1);
 }
 // The game and most mods count veteran levels from 11, Hardened from the last one with a perk
-local VETERAN_AFTER = ::Hooks.hasMod("mod_hardened") ? ::Const.XP.MaxLevelWithPerkpoints : 11;
+local isHardened = ::Hooks.hasMod("mod_hardened");
 local function getWageMult(_level) {
-    local old = getOldLevel(_level);
-    return ::Math.pow(1.1, ::Math.minf(old, 11) - ::Math.min(_level, VETERAN_AFTER))
-        * ::Math.pow(1.03, ::Math.maxf(0, old - 11) - ::Math.max(0, _level - VETERAN_AFTER));
+    local old = getOldLevel(_level), last = isHardened ? ::Const.XP.MaxLevelWithPerkpoints : 11;
+    return ::Math.pow(1.1, ::Math.minf(old, 11) - ::Math.min(_level, last))
+        * ::Math.pow(1.03, ::Math.maxf(0, old - 11) - ::Math.max(0, _level - last));
 }
 
 mod.hook("scripts/entity/tactical/player", function (q) {
     q.addXP = @(__original) function (_xp, _scale = true) {
-        __original(_xp * XP_MULT, _scale);
+        __original(_xp * getXPMult(), _scale);
     }
     q.getDailyCost = @(__original) function () {
         // It rounds the result, so not after
@@ -145,7 +146,8 @@ local function multiplyXP(_text) {
         while (start != null && start > 0 && _text[start - 1] >= '0' && _text[start - 1] <= '9')
             start--;
         if (start != end)
-            return _text.slice(0, start) + _text.slice(start, end).tointeger() * XP_MULT
+            return _text.slice(0, start)
+                + ::Math.floor(_text.slice(start, end).tointeger() * getXPMult())
                 + _text.slice(end);
     }
     return _text;
@@ -165,7 +167,7 @@ foreach (script in ["events/event" "contracts/contract"])
     });
 mod.hook("scripts/items/misc/anatomist/grand_diviner_potion_item", function (q) {
     q.getTooltip = @(__original) function () {
-        local ret = __original(), xp = ::Const.LevelXP[10] * XP_MULT, levels = 0;
+        local ret = __original(), xp = ::Const.LevelXP[10] * getXPMult(), levels = 0;
         while (levels + 1 < ::Const.LevelXP.len() && ::Const.LevelXP[levels + 1] <= xp) levels++;
         foreach (line in ret) {
             local at = line.id == 11 ? line.text.find("10 ") : null;

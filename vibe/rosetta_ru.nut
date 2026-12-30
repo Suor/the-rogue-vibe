@@ -25,6 +25,14 @@ local pairs = [
         en = "The Rogue Vibe sets it by a brother's traits"
         ru = "The Rogue Vibe решает по чертам бойца"
     }
+    // FILE: vibe/modes.nut
+    // en = "Vibe."
+    // en = "on"
+    // en = "off"
+    {
+        en = "The Rogue Vibe sets it by how the campaign is played"
+        ru = "The Rogue Vibe решает по тому, как идёт кампания"
+    }
     // FILE: vibe/level_up.nut
     {
         en = "Level Up"
@@ -283,3 +291,30 @@ local pairs = [
     // en = "к опыту"
 ]
 ::Rosetta.add(rosetta, pairs);
+
+::Rosetta.add(rosetta, {js = true}, [
+    {
+        en = "How to Play"
+        ru = "Как играть"
+    }
+    {
+        en = "Auto-Battle"
+        ru = "Автобой"
+    }
+    {
+        en = "Let your men fight on their own, use Autopilot for that. There are 4 more of them in the company and in battle, and perks come for 3 more levels."
+        ru = "Бойцы сражаются сами, для этого нужен Autopilot. В отряде и в бою их на 4 больше, а навыки дают на 3 уровня дольше."
+    }
+    {
+        en = "I take an oath to not micro my men"
+        ru = "Клянусь не управлять каждым бойцом"
+    }
+    {
+        en = "Rogue Level Up"
+        ru = "Новый уровень на картах"
+    }
+    {
+        en = "A level up is a choice of cards, each a perk and attributes. Perks come for 1 more level."
+        ru = "За уровень выбираешь одну из карт, на каждой навык и характеристики. Навыки дают на уровень дольше."
+    }
+]);

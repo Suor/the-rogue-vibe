@@ -13,10 +13,13 @@ mod.queue("<mod_reforged", function () {
 });
 mod.queue(">mod_reforged", ">mod_rosetta", function () {
     ::include("vibe/rosetta_ru");
+    ::include("vibe/modes");
     ::include("vibe/reach");
     ::include("vibe/shields");
     ::include("vibe/gladiators");
     ::include("vibe/survival");
+    ::Hooks.registerJS("ui/mods/vibe/new_campaign.js");
+    ::Hooks.registerCSS("ui/mods/vibe/new_campaign.css");
     ::Hooks.registerLateJS("ui/mods/vibe/reach.js");
     ::Hooks.registerLateJS("ui/mods/vibe/character_screen.js");
     ::Hooks.registerCSS("ui/mods/vibe/character_screen.css");
@@ -43,11 +46,7 @@ mod.queue(">mod_random_perk", ">mod_rosetta", function () {
     mod.hook("scripts/root_state", function (q) {
         q.onInit = @(__original) function () {
             __original();
-            // Rosetta doesn't know a description with a lock reason added
-            local _ = "Rosetta" in getroottable() ? ::Rosetta._ : @(s) s;
-            local choices = ::RandomPerk.Mod.ModSettings.getSetting("choices");
-            choices.setDescription(_(choices.Description));
-            choices.lock(_("The Rogue Vibe sets it by a brother's traits"));
+            ::Vibe.setModes(true, true);
         }
     });
 }, ::Hooks.QueueBucket.Late);

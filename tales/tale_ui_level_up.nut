@@ -428,3 +428,31 @@ test("the cards survive a reload", function (t) {
     t.eq([cards(t), upsOf(t)], [was, ups]);
     cancel(t);
 });
+
+test("with no rogue level ups it's the usual dialog, perks are picked or rolled", function (t) {
+    ::Vibe.setModes(true, false);
+    local bro = open(t, 1, 2);
+    yield t.until(isOpen, 300, "the screen is open");
+    t.js("$('.level-container').click(), true");
+    yield t.untilJs("$('.levelup-popup').length == 1");
+    t.eq(t.js("$('.vibe-favor-popup').length"), 0, "no inclinations");
+    t.js("$('.levelup-popup').findPopupDialogCancelButton().click(), true");
+    yield t.untilJs("$('.popup-dialog').length == 0");
+
+    t.js("Screens.WorldCharacterScreen.mRightPanelModule.mHeaderModule"
+        + ".mSwitchToPerksButton.click(), true");
+    press(t, 85);
+    yield t.frames(30);
+    t.eq(t.js("$('.popup-dialog').length"), 0, "no key for cards");
+    t.eq(t.js("(function (p) { var row = p.mPerkTree[0];"
+        + " return row.filter(function (k) { return !k.Unlocked && !p.isPerkUnlockable(k); })"
+        + ".length })(" + perks + ")"), 0, "the first row is free to pick");
+
+    t.js(perks + ".rollRandomPerk(), true");
+    yield t.untilJs("$('.random-perk-card').length > 0", 1200);
+    t.eq(t.js("$('.random-perk-card').length"),
+        ::RandomPerk.Mod.ModSettings.getSetting("choices").getValue(), "as Random Perk is set");
+    t.eq(t.js("$('.vibe-up').length"), 0, "no attributes");
+    cancel(t);
+    t.eq([bro.m.LevelUps, bro.getPerkPoints()], [1, 2], "nothing is spent");
+});
