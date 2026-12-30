@@ -40,6 +40,7 @@ mod.queue(">mod_random_perk", ">mod_hardened", ">mod_rosetta", function () {
     ::Hooks.registerCSS("ui/mods/vibe/level_up.css");
 });
 mod.queue(">mod_random_perk", ">mod_rosetta", function () {
+    ::include("vibe/defaults");
     def.msu.Keybinds.addJSKeybind("level_up", "u", "Level up",
         "On the character screen, offers cards to choose a level up from.");
     // MSU gives a setting its saved value here, a locked one won't take it

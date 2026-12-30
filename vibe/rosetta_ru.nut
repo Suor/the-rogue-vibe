@@ -25,6 +25,8 @@ local pairs = [
         en = "The Rogue Vibe sets it by a brother's traits"
         ru = "The Rogue Vibe решает по чертам бойца"
     }
+    // FILE: vibe/defaults.nut
+    // en = "multiplier"
     // FILE: vibe/modes.nut
     // en = "Vibe."
     // en = "on"
