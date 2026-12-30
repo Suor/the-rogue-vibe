@@ -7,7 +7,7 @@ The core principles:
 - Play, don't micro
 - Show, don't tell
 - Let them live
-- Looks and feels nice
+- Look and feel matter
 
 Concrete ideas are in [ideas.md](ideas.md).
 
@@ -61,7 +61,7 @@ interact with them, have relations and compete.
 more to do in towns.
 
 
-## Looks and feels nice
+## Look and feel matter
 
 Nice graphics, media, UI and UX matter. We put effort into making things feel right and work smooth. Even simple button presses should be satisfying. See UI principles for some details.
 
