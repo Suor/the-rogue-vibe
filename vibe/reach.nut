@@ -3,8 +3,9 @@ local _ = "Rosetta" in getroottable() ? ::Rosetta._ : @(s) s;
 
 ::Const.CharacterProperties.IsAffectedByReach = false;
 
-// Perks whose own effect is only about reach
-local hidden = {
+// Perks whose own effect is only about reach. Hardened's ones do other things
+local hasHardened = ::Hooks.hasMod("mod_hardened");
+local hidden = hasHardened ? {} : {
     "perk.rf_formidable_approach": "perk_rf_formidable_approach"
     "perk.rf_rattle": "perk_rf_rattle"
     "perk.rf_sweeping_strikes": "perk_rf_sweeping_strikes"
@@ -26,6 +27,16 @@ foreach (id, script in hidden) {
     foreach (id, _ in hidden)
         foreach (group in ::DynamicPerks.PerkGroups.LookupMap)
             if (group.hasPerk(id)) group.removePerk(id);
+    // Vanilla's one, not about reach despite the name, in place of Sweeping Strikes
+    if (!hasHardened) ::DynamicPerks.PerkGroups.findById("pg.rf_power")
+        .addPerk("perk.reach_advantage", 5);
+}
+
+// Trees are saved perk by perk, those from before Reach Advantage came back lack it
+local function completePower(_tree) {
+    foreach (row in ::DynamicPerks.PerkGroups.findById("pg.rf_power").getTree())
+        foreach (id in row) if (id != "perk.reach_advantage" && !_tree.hasPerk(id)) return;
+    if (!_tree.hasPerk("perk.reach_advantage")) _tree.addPerk("perk.reach_advantage", 5);
 }
 
 mod.hook("scripts/entity/tactical/player", function (q) {
@@ -43,6 +54,7 @@ mod.hook("scripts/entity/tactical/player", function (q) {
             }
             getSkills().removeByID(id);
         }
+        if (!hasHardened) completePower(getPerkTree());
     }
 });
 
@@ -51,7 +63,7 @@ mod.hook("scripts/skills/perks/perk_rf_bolster", function (q) {
     q.m.RequiredWeaponType = ::Const.Items.WeaponType.Polearm;
 });
 // Hardened's Ghostlike has no reach
-if (!::Hooks.hasMod("mod_hardened")) mod.hook("scripts/skills/perks/perk_rf_ghostlike", function (q) {
+if (!hasHardened) mod.hook("scripts/skills/perks/perk_rf_ghostlike", function (q) {
     q.isDamageEnabled = @() function () {
         if (!hasValidStaminaModifier()) return false;
         local weapon = getContainer().getActor().getMainhandItem();

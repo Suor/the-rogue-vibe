@@ -124,3 +124,10 @@ foreach (id, perk in ::Const.Perks.LookupMap) {
 // Perk skills take their descriptions from here
 foreach (key, text in ::Const.Strings.PerkDescription)
     if (text in replaced) ::Const.Strings.PerkDescription[key] = replaced[text];
+
+local function addEffect(_id, _key, _text) {
+    local perk = ::Const.Perks.LookupMap[_id];
+    perk.Tooltip = ::Const.Strings.PerkDescription[_key] = ::std.Str.join("\n",
+        [strip(perk.Tooltip), bullet + " " + ::Reforged.Mod.Tooltips.parseString(_text)]);
+}
+addEffect("perk.reach_advantage", "ReachAdvantage", "A blow stopped by a shield counts as a hit.");

@@ -44,6 +44,12 @@ test("ru: a hit on a shield in the combat log", function (t) {
     ]);
 });
 
+test("ru: Reach Advantage counts blows on shields", function (t) {
+    local text = strip(::Const.Perks.LookupMap["perk.reach_advantage"].Tooltip);
+    local line = "• Удар, принятый на щит, считается попаданием.";
+    t.eq(text.slice(-line.len()), line);
+});
+
 test("ru: polearm adjacency doesn't mention reach", function (t) {
     local bro = t.roster()[0];
     ::Tales.equip(bro, "scripts/items/weapons/billhook");

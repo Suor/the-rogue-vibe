@@ -219,6 +219,10 @@ local pairs = [
         en = "Unlocks the [$ $|Skill+rf_cover_ally_skill] skill which allows you to target an ally to allow them to move 1 tile ignoring [Zone of Control|Concept.ZoneOfControl] on their [turn|Concept.Turn] while improving their position in the turn order in the next [round|Concept.Round]."
         ru = "Становится доступным умение [Прикрыть союзника|Skill+rf_cover_ally_skill], позволяющее союзнику в свой [ход|Concept.Turn] переместиться на 1 клетку, игнорируя [зоны контроля|Concept.ZoneOfControl], и улучшающее его позицию в очерёдности действий следующего [хода боя|Concept.Round]."
     }
+    {
+        en = "A blow stopped by a shield counts as a hit."
+        ru = "Удар, принятый на щит, считается попаданием."
+    }
     // FILE: vibe/reach.nut
     {
         en = " with lower [Reach|Concept.Reach] than you"

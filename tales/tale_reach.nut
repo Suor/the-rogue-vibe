@@ -73,3 +73,65 @@ test("a saved reach perk is refunded and hidden", function (t) {
     t.eq([bro.getPerkPoints(), bro.getPerkPointsSpent(), bro.getPerkTier()],
         [1, spent - 1, tier - 1], "points, spent, tier");
 });
+
+test("Reach Advantage is in place of Sweeping Strikes, in saved campaigns too", function (t) {
+    local power = ::DynamicPerks.PerkGroups.findById("pg.rf_power"), id = "perk.reach_advantage";
+    t.eq(power.getTree(), [["perk.crippling_strikes"], ["perk.rf_vigorous_assault"],
+        ["perk.rotation"], [], [id], [], []]);
+
+    // As saved before it was there
+    local names = [], roster = t.roster();
+    foreach (i, bro in roster.slice(0, 2)) {
+        local tree = bro.getPerkTree();
+        foreach (perk in ["perk.crippling_strikes", "perk.rf_vigorous_assault", "perk.rotation"])
+            if (tree.hasPerk(perk)) tree.removePerk(perk);
+        if (i == 0) tree.addPerkGroup("pg.rf_power");
+        if (tree.hasPerk(id)) tree.removePerk(id);
+        names.push(bro.getName());
+    }
+    t.save("power");
+    yield t.load("power");
+    local trees = names.map(@(name) ::Tales.byName(name).getPerkTree());
+    t.eq(trees.map(@(tree) tree.hasPerk(id)), [true, false], "the group, no group");
+    t.eq([trees[0].getPerkTier(id), trees[0].hasPerkGroup("pg.rf_power")], [5, true]);
+});
+
+test("Reach Advantage works", function (t) {
+    local bro = t.roster()[0], id = "perk.reach_advantage";
+    if (!bro.getPerkTree().hasPerk(id)) bro.getPerkTree().addPerk(id, 5);
+    bro.m.PerkPoints = 1;
+    t.eq(bro.unlockPerk(id), true, "learned");
+    ::Tales.equip(bro, "scripts/items/weapons/greatsword");
+    bro.getSkills().update();
+    local perk = bro.getSkills().getSkillByID(id), defense = @() bro.getCurrentProperties()
+        .getMeleeDefense();
+    local before = defense();
+    for (local i = 1; i <= 6; i++) perk.onTargetHit(null, null, 0, 0, 0);
+    bro.getSkills().update();
+    t.eq(defense() - before, 25, "up to 5 stacks");
+});
+
+test("a blow stopped by a shield adds to Reach Advantage", function (t) {
+    ::Tales.toughen();
+    yield t.battle({entities = ::Tales.thugs(1), player = ::Tales.scripted([function (t) {
+        local bro = t.roster()[0], enemy = ::Tales.hostiles()[0], skills = bro.getSkills();
+        skills.removeByID("perk.reach_advantage");
+        skills.add(::new("scripts/skills/perks/perk_reach_advantage"));
+        ::Tales.equip(enemy, "scripts/items/shields/kite_shield");
+        local block = function (_weapon) {
+            ::Tales.equip(bro, "scripts/items/weapons/" + _weapon);
+            skills.update();
+            local skill = ::Tales.attack(bro), before = bro.getCurrentProperties().MeleeDefense;
+            skill.onShieldHit({Skill = skill, User = bro, TargetEntity = enemy,
+                               Shield = enemy.getOffhandItem()});
+            skills.update();
+            return bro.getCurrentProperties().MeleeDefense - before;
+        }
+        t.state.got <- [block("greatsword"), block("greatsword"), block("arming_sword")];
+        ::Tales.killAll();
+    }])});
+    t.eq(t.state.got, [5, 5, 0], "two-handed twice, one-handed");
+    local text = ::Const.Perks.LookupMap["perk.reach_advantage"].Tooltip;
+    local line = "\n• A blow stopped by a shield counts as a hit.";
+    t.eq(text.slice(-line.len()), line);
+});

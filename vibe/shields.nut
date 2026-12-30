@@ -146,5 +146,8 @@ mod.hook("scripts/skills/skill", function (q) {
                 ::Const.Combat.ShakeEffectSplitShieldFactor, 1.0, ["shield_icon"], 1.0);
 
         target.getItems().onShieldHit(user, this);
+
+        local reach = user.getSkills().getSkillByID("perk.reach_advantage");
+        if (reach != null) reach.onTargetHit(_info.Skill, target, ::Const.BodyPart.Body, 0, 0);
     }
 });
