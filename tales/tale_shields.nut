@@ -113,6 +113,24 @@ test("another banner makes other colors ours", function (t) {
     ::World.Assets.m.BannerID = banner;
 });
 
+test("asking for the company colors draws nothing", function (t) {
+    local banner = ::World.Assets.getBannerID();
+    local function drawn(_shield) {
+        ::Math.seedRandom(1);
+        if (_shield != null) _shield.getValue();
+        return ::Math.rand(1, 1000000);
+    }
+    local want = drawn(null);
+    foreach (script in ["wooden_shield", "kite_shield", "heater_shield"]) {
+        local shield = painted(script, true), variant = shield.m.Variant, sprite = shield.m.Sprite;
+        // No other test asks for it, so not in the cache
+        ::World.Assets.m.BannerID = 9;
+        t.eq(drawn(shield), want, script);
+        t.eq([shield.m.Variant, shield.m.Sprite], [variant, sprite], script + " isn't repainted");
+        ::World.Assets.m.BannerID = banner;
+    }
+});
+
 test("the resolve for the company colors stays after a load", function (t) {
     local bro = t.roster()[0], name = bro.getName();
     ::Tales.equip(bro, painted("kite_shield", true));

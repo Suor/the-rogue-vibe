@@ -31,9 +31,15 @@ local function inOurColors(_shield) {
         || ::World.Assets == null) return false;
     local key = _shield.ClassName + ":" + ::World.Assets.getBannerID();
     if (!(key in ourVariants)) {
-        local painted = ::new(::IO.scriptFilenameByHash(_shield.ClassNameHash));
-        painted.onPaintInCompanyColors();
-        ourVariants[key] <- painted.m.Variant;
+        // Not a new shield: making one draws from Math.rand
+        local brush = {
+            variant = null
+            function setVariant(_v) { variant = _v; }
+            function updateAppearance() {}
+        };
+        brush.setdelegate(_shield);
+        brush.onPaintInCompanyColors();
+        ourVariants[key] <- brush.variant;
     }
     return _shield.m.Variant == ourVariants[key];
 }
