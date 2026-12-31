@@ -60,6 +60,12 @@ local function recordFires() {
 
 test("an event fired is remembered", function (t) {
     forget();
+    // Or they starve and desert, all of them
+    for (local i = 0; i < 12; i++) {
+        local food = ::new("scripts/items/supplies/ground_grains_item");
+        food.m.GoodForDays = 40;
+        ::World.Assets.getStash().add(food);
+    }
     local fired = recordFires();
     yield t.days(30, {quiet = true, events = true});
     local seen = [];
