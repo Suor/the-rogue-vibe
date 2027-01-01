@@ -105,23 +105,34 @@ mod.hook("scripts/skills/actives/rf_hook_shield_skill", function (q) {
     }
 });
 
-// A blocked hit wears the shield by the weapon. The idea and numbers are of Passive Shield Damage
-// https://www.nexusmods.com/battlebrothers/mods/746
-local HEAVY_SHOOTERS = ["weapon.heavy_crossbow" "weapon.named_crossbow" "weapon.goblin_crossbow"
-                        "weapon.composite_bow"];
+// A blocked hit wears the shield by what hits: a weapon's weight, damage of a beast. The idea is of
+// Passive Shield Damage https://www.nexusmods.com/battlebrothers/mods/746
+local MAX_WEAR = 4, WEIGHT_PER_WEAR = 4.0, DAMAGE_PER_WEAR = 20.0;
+local AXE_MASTERY_MULT = 1.5;
+// Armor damage of a bow or a crossbow to wear 2
+local STRONG_SHOT = 33;
+
+// More is for Split Shield
+local toWear = @(_value) ::Math.max(1, ::Math.min(MAX_WEAR, ::Math.round(_value)));
 
 // Shield Expert halves it later, in applyShieldDamage()
-local function getWear(_user, _skill) {
-    local weapon = _user.getItems().getItemAtSlot(::Const.ItemSlot.Mainhand);
-    if (weapon == null) return 2;
-    if (weapon.isItemType(::Const.Items.ItemType.RangedWeapon))
-        return HEAVY_SHOOTERS.find(weapon.getID()) != null ? 2 : 1;
-    if (!weapon.isItemType(::Const.Items.ItemType.MeleeWeapon)) return 2;
+local function getWear(_user, _target, _skill) {
+    local weapon = _skill.m.IsWeaponSkill ? _user.getMainhandItem() : null;
+    if (weapon == null) {
+        local p = _user.getSkills().buildPropertiesForUse(_skill, _target);
+        return toWear((p.DamageRegularMin + p.DamageRegularMax) / 2 / DAMAGE_PER_WEAR);
+    }
+    if (weapon.isItemType(::Const.Items.ItemType.RangedWeapon)) {
+        local damage = (weapon.m.RegularDamage + weapon.m.RegularDamageMax) / 2.0;
+        return (weapon.isWeaponType(::Const.Items.WeaponType.Bow)
+            || weapon.isWeaponType(::Const.Items.WeaponType.Crossbow))
+            && damage * weapon.m.ArmorDamageMult >= STRONG_SHOT ? 2 : 1;
+    }
 
-    // The base cost, a perk making a skill cheaper doesn't make it lighter
-    local wear = _skill.getBaseValue("ActionPointCost") > 4 ? 4 : 2;
+    local wear = toWear(-weapon.m.StaminaModifier / WEIGHT_PER_WEAR);
     return weapon.isWeaponType(::Const.Items.WeaponType.Axe)
-        && _user.getCurrentProperties().IsSpecializedInAxes ? wear * 3 / 2 : wear;
+        && _user.getCurrentProperties().IsSpecializedInAxes
+        ? ::Math.ceil(wear * AXE_MASTERY_MULT) : wear;
 }
 
 // Replaces the original as it logs 1 damage always
@@ -134,7 +145,7 @@ mod.hook("scripts/skills/skill", function (q) {
                 ::Const.Sound.Volume.Skill * m.SoundVolume, user.getPos());
 
         local before = shield.getCondition();
-        shield.applyShieldDamage(getWear(user, _info.Skill), sounds.len() == 0);
+        shield.applyShieldDamage(getWear(user, target, _info.Skill), sounds.len() == 0);
         local worn = before - shield.getCondition(), isDestroyed = shield.getCondition() == 0;
 
         if (!user.isHiddenToPlayer()) {
