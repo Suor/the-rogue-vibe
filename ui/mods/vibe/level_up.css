@@ -9,6 +9,12 @@
     padding-bottom: 1.0rem;
     text-align: center;
 }
+.character-screen .ui-control.popup-dialog .vibe-changes .change-block
+{
+    display: inline-block;
+    margin: 0 2.0rem;
+    vertical-align: top;
+}
 
 .character-screen .ui-control.popup-dialog .vibe-ups
 {

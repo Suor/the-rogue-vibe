@@ -191,15 +191,18 @@ test("as many attributes as the game gives a level, Bro Studio changes it", func
     setting.set(3);
 });
 
-test("what the level has changed is shown under the cards", function (t) {
+test("what the level has changed is shown in a row under the cards", function (t) {
     local bro = t.roster()[0];
     bro.addLevelUpChanges("Got lucky", [::new("scripts/skills/traits/lucky_trait")]);
+    bro.addLevelUpChanges("Got tough", [::new("scripts/skills/traits/tough_trait")]);
     open(t, 1, 0, "+000-000");
     yield t.until(isOpen, 300, "the screen is open");
     press(t, 85);
     yield t.untilJs("$('.random-perk-card').length == 3");
     t.eq(t.js("[$('.vibe-changes .change-title').text(), $('.vibe-changes img').length]"),
-        ["Got lucky", 1]);
+        ["Got luckyGot tough", 2]);
+    local top = "$('.vibe-changes .change-title').eq(";
+    t.eq(t.js(top + "0).offset().top - " + top + "1).offset().top"), 0);
     cancel(t);
 });
 
