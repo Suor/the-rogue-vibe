@@ -34,6 +34,12 @@ if (hasResist) {
             }
         });
     }
+    // Strike Down sets its turns next, vanilla takes a weak reference to nothing for a container
+    mod.hook("scripts/skills/effects/stunned_effect", function (q) {
+        q.setTurns = @(__original) function (_turns) {
+            if (!::std.Util.isNull(getContainer())) __original(_turns);
+        }
+    });
 
     // Their effects can't be simply removed: these come with a skill to break free or swap factions
     foreach (name in ["charm_skill" "rf_beckon_skill" "kraken_ensnare_skill"]) {

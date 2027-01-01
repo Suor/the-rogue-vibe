@@ -70,6 +70,24 @@
         });
     });
 
+    test("Strike Down goes on to its end once its stun is resisted", function (t) {
+        ::Tales.toughen();
+        t.roster()[0].getSkills().add(::new("scripts/skills/perks/perk_hold_out"));
+        yield t.battle({entities = ::Tales.thugs(1), player = ::Tales.scripted([function (t) {
+            local bro = t.roster()[0], thug = ::Tales.hostiles()[0], got = t.state.got <- [];
+            ::Tales.equip(thug, "scripts/items/weapons/two_handed_mace");
+            thug.getBaseProperties().MeleeSkill = 300;
+            thug.getBaseProperties().IsSpecializedInMaces = true;
+            thug.getSkills().update();
+            local strike = thug.getSkills().getSkillByID("actives.strike_down");
+            foreach (percent in [33 34]) {
+                local hit = ::rollingAll(percent, @() strike.onUse(thug, bro.getTile()));
+                got.push([hit, bro.getSkills().hasSkill("effects.stunned")]);
+            }
+        }], @() null)});
+        t.eq(t.state.got, [[true, false], [true, true]]);
+    });
+
     test("Nine Lives raises the chance to survive to 61%, never lowers it", function (t) {
         local chance = function (_skills, _base = 1.0) {
             local bro = ::Tales.hire(), skills = bro.getSkills();
