@@ -51,9 +51,38 @@ test("an injured one is cheaper", function (t) {
     t.eq(bro.getHiringCost(), ::Math.ceil(cost * 0.7));
 });
 
-test("an origin's bros have a trait more, their own talents and no injuries", function (t) {
-    foreach (bro in t.roster()) {
-        t.ok(traits(bro) >= 1, bro.getName() + " has a trait");
-        t.eq([::Tales.talentCount(bro) <= 3, isInjured(bro)], [true, false], bro.getName());
+// Talents of anatomists, [attribute, stars], as the origin gives them
+local A = ::Const.Attributes, given = [
+    [[A.Bravery, 1], [A.MeleeSkill, 2], [A.RangedSkill, 2]],
+    [[A.Hitpoints, 2], [A.Initiative, 3], [A.MeleeSkill, 1]]
+];
+local start = function (_auto) {
+    ::Tales.Campaign.vibe <- {AutoBattle = _auto, RogueLevelUp = true};
+    return ::Tales.Campaign;
+}
+
+test("an origin's bros have a trait more, talents on top of their own, no injuries", function (t) {
+    local num = {};
+    for (local i = 0; i < 8; i++) {
+        start(true);
+        yield t.newCampaign({origin = "scenario.anatomists", seed = "bbtest-" + i});
+        foreach (j, bro in t.roster()) {
+            t.ok(traits(bro) >= 1, bro.getName() + " has a trait");
+            t.eq(isInjured(bro), false, bro.getName());
+            num[::Tales.talentCount(bro)] <- true;
+            if (j >= given.len()) continue;
+            t.eq(given[j].map(@(g) [g[0], bro.m.Talents[g[0]]]), given[j]);
+        }
     }
+    local nums = [];
+    foreach (n, _ in num) nums.push(n);
+    nums.sort();
+    t.eq(nums, [3 4]);
+});
+
+test("without auto-battle an origin's bros have 3 talents", function (t) {
+    start(false);
+    yield t.newCampaign({origin = "scenario.anatomists"});
+    delete ::Tales.Campaign.vibe;
+    t.eq(t.roster().map(::Tales.talentCount), [3 3 3]);
 });
