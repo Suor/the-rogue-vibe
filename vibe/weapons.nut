@@ -54,4 +54,46 @@ if (hasHardened) {
             return ::Math.max(0, skill - 50);
         }
     });
+
+    // Half Swording lost its price along with the reach. A greatsword past any armor is enough once
+    // a turn
+    local PUNCTURE_AP = 2, HALF_SWORD_HIT = -10;
+    local isTwoHanded = @(_weapon) _weapon.isItemType(::Const.Items.ItemType.TwoHanded);
+    mod.hook("scripts/skills/actives/puncture", function (q) {
+        // After the mastery of daggers sets its own cost
+        q.onAfterUpdate = @(__original) function (_properties) {
+            __original(_properties);
+            local weapon = getItem();
+            if (!::std.Util.isNull(weapon) && isTwoHanded(weapon)) m.ActionPointCost += PUNCTURE_AP;
+        }
+    });
+    mod.hook("scripts/skills/actives/rf_swordmaster_stance_half_swording_skill", function (q) {
+        q.onAnySkillUsed = @(__original) function (_skill, _targetEntity, _properties) {
+            __original(_skill, _targetEntity, _properties);
+            if (!m.IsOn || !_skill.isAttack()) return;
+            local weapon = _skill.getItem();
+            if (!::std.Util.isNull(weapon) && ::std.Util.isKindOf(weapon, "weapon")
+                && weapon.isWeaponType(::Const.Items.WeaponType.Sword) && !isTwoHanded(weapon))
+                _properties.MeleeSkill += HALF_SWORD_HIT;
+        }
+        q.getTooltip = @(__original) function () {
+            local ret = __original();
+            ret.push({
+                id = 12
+                type = "text"
+                icon = "ui/icons/action_points.png"
+                text = ::Reforged.Mod.Tooltips.parseString("[$ $|Skill+puncture] costs "
+                    + ::MSU.Text.colorNegative("+" + PUNCTURE_AP)
+                    + " [Action Points|Concept.ActionPoints] with a two-handed sword")
+            });
+            ret.push({
+                id = 13
+                type = "text"
+                icon = "ui/icons/hitchance.png"
+                text = ::MSU.Text.colorNegative(HALF_SWORD_HIT + "%")
+                    + " chance to hit with a one-handed sword"
+            });
+            return ret;
+        }
+    });
 }

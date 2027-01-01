@@ -60,7 +60,8 @@ test("the skill and the perk tell of it", function (t) {
     t.eq(text.slice(-14) == "chance to hit.", hardened, text);
 });
 
-if (!hardened) test("King of all Weapons finds weak armor by skill over 50", function (t) {
+if (!::Tales.factor("hardened")) test("King of all Weapons finds weak armor by skill over 50",
+        function (t) {
     local bro = t.roster()[0];
     ::Tales.equip(bro, "scripts/items/weapons/fighting_spear");
     local king = ::new("scripts/skills/perks/perk_rf_king_of_all_weapons");
@@ -74,4 +75,36 @@ if (!hardened) test("King of all Weapons finds weak armor by skill over 50", fun
     local text = ::Const.Perks.LookupMap["perk.rf_king_of_all_weapons"].Tooltip;
     t.eq(text.find("66%"), null, text);
     t.eq(text.find("minus " + ::MSU.Text.colorPositive("50")) != null, true, text);
+});
+
+if (!::Tales.factor("hardened")) test("Half Swording has a price", function (t) {
+    yield t.battle({entities = ::Tales.thugs(1), player = ::Tales.scripted([function (t) {
+        local bro = t.roster()[0], enemy = ::Tales.hostiles()[0], skills = bro.getSkills();
+        skills.removeByID("perk.mastery.dagger");
+        skills.add(::new("scripts/skills/perks/perk_rf_swordmaster_versatile_swordsman"));
+        local measure = function (_weapon) {
+            local offhand = bro.getOffhandItem();
+            if (offhand != null) bro.getItems().unequip(offhand);
+            ::Tales.equip(bro, "scripts/items/weapons/" + _weapon);
+            local stance = skills.getSkillByID("actives.rf_swordmaster_stance_half_swording");
+            if (_weapon != "dagger") stance.toggleOn();
+            skills.update();
+            return ["actives.stab" "actives.puncture"].map(function (id) {
+                local skill = skills.getSkillByID(id);
+                return [skill.getActionPointCost(),
+                    skills.buildPropertiesForUse(skill, enemy).MeleeSkill
+                        - bro.getCurrentProperties().MeleeSkill];
+            });
+        }
+        local weapons = ["greatsword" "noble_sword" "dagger"];
+        t.state.got <- weapons.map(measure);
+        skills.add(::new("scripts/skills/perks/perk_mastery_dagger"));
+        t.state.master <- measure("greatsword");
+        t.state.lines <- skills.getSkillByID("actives.rf_swordmaster_stance_half_swording")
+            .getTooltip().filter(@(_, e) e.id == 12 || e.id == 13).len();
+        ::Tales.killAll();
+    }])});
+    t.eq(t.state.got, [[[4, 0], [6, -15]], [[4, -10], [4, -25]], [[4, 0], [4, -15]]]);
+    t.eq(t.state.master[1], [5, -15], "still once a turn with the mastery of daggers");
+    t.eq(t.state.lines, 2);
 });

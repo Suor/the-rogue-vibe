@@ -268,6 +268,17 @@ local pairs = [
         en = "<user:str_tag> has destroyed <target:str_tag>'s shield"
         ru = "<user> уничтожает [color=#333333]щит[/color] <target>"
     }
+    // FILE: vibe/weapons.nut
+    {
+        mode = "pattern"
+        en = "[$ $|Skill+puncture] costs <n:val_tag> [Action Points|Concept.ActionPoints] with a two-handed sword"
+        ru = "[$ $|Skill+puncture] двуручным мечом: <n> [ОД|Concept.ActionPoints]"
+    }
+    {
+        mode = "pattern"
+        en = "<n:val_tag> chance to hit with a one-handed sword"
+        ru = "<n> к шансу попасть одноручным мечом"
+    }
     // FILE: vibe/survival.nut
     // en = "Indomitable"
     {
