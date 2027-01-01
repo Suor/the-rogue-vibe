@@ -135,3 +135,25 @@ test("a blow stopped by a shield adds to Reach Advantage", function (t) {
     local line = "\n• A blow stopped by a shield counts as a hit.";
     t.eq(text.slice(-line.len()), line);
 });
+
+test("big beasts, draugr and tiny bros don't pay for reach", function (t) {
+    local stats = ["Lindwurm" "Unhold" "UnholdBog" "UnholdFrost" "RF_DraugrThrall"
+        "RF_DraugrWarrior" "RF_DraugrHuskarl" "RF_DraugrHero" "RF_DraugrShaman"
+    ].map(function (name) {
+        local actor = ::Const.Tactical.Actor[name];
+        return [actor.MeleeSkill, actor.MeleeDefense];
+    });
+    t.eq(stats, [[75, 10], [70, 10], [70, 10], [75, 10], [65, 10],
+        [75, 15], [85, 25], [95, 35], [60, 10]]);
+
+    local bro = t.roster()[0], skills = bro.getSkills();
+    skills.removeByID("trait.tiny");
+    skills.update();
+    local before = bro.getCurrentProperties().MeleeDamageMult;
+    local tiny = ::new("scripts/skills/traits/tiny_trait");
+    skills.add(tiny);
+    skills.update();
+    t.near(bro.getCurrentProperties().MeleeDamageMult / before, 0.85, 0.001);
+    local text = tiny.getTooltip().filter(@(_, e) e.id == 12)[0].text;
+    t.eq(text, ::MSU.Text.colorNegative("15%") + " less melee damage");
+});

@@ -244,6 +244,13 @@ local pairs = [
         ru = "Удары копьём получают <n> к шансу попасть."
     }
     // FILE: vibe/reach.nut
+    // en = "Lindwurm"
+    // en = "Unhold"
+    // en = "Thrall"
+    // en = "Warrior"
+    // en = "Huskarl"
+    // en = "Hero"
+    // en = "Shaman"
     {
         en = " with lower [Reach|Concept.Reach] than you"
         ru = ", с [досягаемостью|Concept.Reach] ниже, чем у персонажа"  // as in Reforged's Russian build

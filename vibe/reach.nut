@@ -77,6 +77,32 @@ mod.hook("scripts/skills/effects/net_effect", function (q) {
     q.m.MeleeDefenseMult = 0.55;
 });
 
+if (!hasHardened) {
+    // Reforged lowered these for the long reach they have
+    local Actor = ::Const.Tactical.Actor;
+    foreach (name in ["Lindwurm" "Unhold" "UnholdBog" "UnholdFrost"]) Actor[name].MeleeDefense = 10;
+    foreach (name in ["Lindwurm" "UnholdFrost"]) Actor[name].MeleeSkill = 75;
+    foreach (name in ["Thrall" "Warrior" "Huskarl" "Hero" "Shaman"]) {
+        Actor["RF_Draugr" + name].MeleeSkill += 5;
+        Actor["RF_Draugr" + name].MeleeDefense += 5;
+    }
+
+    // Reforged gives less reach for a part of the damage penalty
+    mod.hook("scripts/skills/traits/tiny_trait", function (q) {
+        q.onUpdate = @(__original) function (_properties) {
+            local mult = _properties.MeleeDamageMult;
+            __original(_properties);
+            _properties.MeleeDamageMult = mult * 0.85;
+        }
+        q.getTooltip = @(__original) function () {
+            local ret = __original();
+            foreach (entry in ret)
+                if (entry.id == 12) entry.text = ::MSU.String.replace(entry.text, "10%", "15%");
+            return ret;
+        }
+    });
+}
+
 mod.hook("scripts/skills/special/rf_polearm_adjacency", function (q) {
     q.getTooltip = @(__original) function () {
         local ret = __original();
