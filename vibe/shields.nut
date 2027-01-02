@@ -109,7 +109,7 @@ mod.hook("scripts/skills/actives/rf_hook_shield_skill", function (q) {
 // Passive Shield Damage https://www.nexusmods.com/battlebrothers/mods/746
 local MAX_WEAR = 4, WEIGHT_PER_WEAR = 4.0, DAMAGE_PER_WEAR = 20.0;
 local AXE_MASTERY_MULT = 1.5;
-// Armor damage of a bow or a crossbow to wear 2
+// Armor damage of a bow, a crossbow or a throwing weapon to wear 2
 local STRONG_SHOT = 33;
 
 // More is for Split Shield
@@ -125,7 +125,8 @@ local function getWear(_user, _target, _skill) {
     if (weapon.isItemType(::Const.Items.ItemType.RangedWeapon)) {
         local damage = (weapon.m.RegularDamage + weapon.m.RegularDamageMax) / 2.0;
         return (weapon.isWeaponType(::Const.Items.WeaponType.Bow)
-            || weapon.isWeaponType(::Const.Items.WeaponType.Crossbow))
+            || weapon.isWeaponType(::Const.Items.WeaponType.Crossbow)
+            || weapon.isWeaponType(::Const.Items.WeaponType.Throwing))
             && damage * weapon.m.ArmorDamageMult >= STRONG_SHOT ? 2 : 1;
     }
 

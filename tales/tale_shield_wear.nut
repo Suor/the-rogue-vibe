@@ -46,7 +46,13 @@ local strong = ::Tales.factor("hardened") ? 1 : 2;
     ["crossbow", false, false, strong],
     ["heavy_crossbow", false, false, strong],
     ["greenskins/goblin_crossbow", false, false, 2],
-    ["throwing_axe", false, false, 1],
+    ["javelin", false, false, 1],
+    ["greenskins/orc_javelin", false, false, 1],
+    ["barbarians/heavy_javelin", false, false, 2],
+    ["throwing_axe", false, false, 2],
+    ["barbarians/heavy_throwing_axe", false, false, 2],
+    ["greenskins/goblin_spiked_balls", false, false, 1],
+    ["staff_sling", false, false, 1],
     ["oriental/handgonne", false, false, 1]
 ];
 
