@@ -282,6 +282,13 @@
         // Shown under the cards
         content.find('.changes').remove();
         dialog.addPopupDialogContent(content);
+        // Over the roster, his perks and attributes stay seen
+        var box = dialog.find('.popup-dialog'), screen = $('.character-screen-container');
+        var panel = screen.find('.right-panel-module'), from = dialog.offset();
+        box.css({
+            'margin-left': panel.offset().left - from.left + (panel.width() - box.width()) / 2,
+            'margin-top': screen.offset().top - from.top + screen.height() - box.height()
+        });
 
         attributesOf(this).forEach(function (a, i) {
             var box = a.Button.parent().empty(), meter = a.Progressbar.parent(), row = box.parent();

@@ -398,6 +398,22 @@ test("attributes go first on the character screen, as in inclinations", function
     ::World.State.m.CharacterScreen.hide();
 });
 
+test("inclinations cover neither perks nor attributes", function (t) {
+    open(t, 1, 1);
+    yield t.until(isOpen, 300, "the screen is open");
+    t.js("$('.level-container').click(), true");
+    yield t.untilJs("$('.vibe-favor-popup .vibe-rocker').length == 8");
+    t.eq(t.js("(function (d) { return ['.perks-module .l-perk-container',"
+        + " '.stats-module .stats-row'].map(function (what) { return $(what).filter(function () {"
+        + "  var b = this.getBoundingClientRect();"
+        + "  return b.left < d.right && b.right > d.left && b.top < d.bottom && b.bottom > d.top"
+        + " }).length }).concat($('.perks-module .l-perk-container').length > 0,"
+        + " $('.stats-module .stats-row').length, d.bottom <= window.innerHeight)"
+        + " })($('.vibe-favor-popup')[0].getBoundingClientRect())"), [0, 0, true, 16, true]);
+    favorButton(t, "Cancel");
+    ::World.State.m.CharacterScreen.hide();
+});
+
 test("inclinations are marked for the bro shown only", function (t) {
     open(t, 1, 0, "-000000+");
     yield t.until(isOpen, 300, "the screen is open");
